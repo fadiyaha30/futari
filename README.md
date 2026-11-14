@@ -1,0 +1,90 @@
+# Futari · ふたり
+
+A two-person JLPT N3 study web app. A native speaker (先生 / Sensei) and learner
+(生徒 / Seito) sit together with separate phones. The teacher reads aloud and
+controls the session; the learner listens, selects answers, and speaks in person.
+
+## Current status
+
+Phase 1 foundation. The repository includes Next.js App Router, strict TypeScript,
+Tailwind, the Japanese home layout, Supabase browser/server helpers, automatic
+anonymous sign-in when configured, and game-engine unit tests.
+
+Room buttons are intentionally disabled until Phase 2. Room pages, realtime
+transport, playable screens, content scripts, and admin review are not implemented
+yet. Supabase provisioning, migration execution, live anonymous sign-in verification,
+and Vercel deployment remain necessary to finish Phase 1.
+
+## Local development
+
+```sh
+nvm install
+nvm use
+npm install
+cp .env.example .env.local
+npm run dev
+```
+
+Open http://localhost:3000. The home layout can render without Supabase settings.
+After adding the public settings and restarting the server, the browser reuses an
+existing session or creates an anonymous session on first visit. Reloading should
+preserve the same user ID. Check Authentication → Users in Supabase to verify.
+
+Node 24 is required by the current stable test tooling. Once `package-lock.json`
+is committed, use `npm ci` instead of `npm install`. The initial CI run resolves
+dependencies and retains its lockfile as an artifact for reproducible installs.
+
+## Supabase setup
+
+1. Create a project in the Tokyo region.
+2. Enable anonymous sign-ins under Authentication.
+3. Disable public Realtime channel access.
+4. Run `supabase/migrations/0001_init.sql` in the SQL editor, or link the project
+   using the Supabase CLI and run `supabase db push`.
+5. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in `.env.local`.
+   A Supabase publishable key can be used in the second variable.
+
+The service role, OpenAI key/model, and admin secret are reserved for later
+server-side tools. They are unnecessary for the current home and anonymous sign-in.
+Never prefix these secrets with `NEXT_PUBLIC_` or commit their values.
+
+The server helper is intended for route handlers and server actions. Add Supabase's
+session-refresh proxy before introducing authenticated server-rendered pages; do
+not trust client-side `getSession()` as server authorization.
+
+## Validation
+
+```sh
+npm run check
+```
+
+Runs ESLint, Next.js route-type generation and strict TypeScript, Vitest, and a
+production build. Tests cover unrevealed learner views, grading, stale/duplicate
+submissions, invalid message shapes, content validation, and review recap.
+GitHub Actions runs the same checks on main and pull requests without secrets.
+Google fonts are downloaded at build time by `next/font/google`.
+
+## Deployment
+
+Import this repository into Vercel using the Next.js preset, choose Node 24, and
+set the two public Supabase variables before building. Add server-only variables
+only when their features are implemented. Verify the deployed anonymous user flow
+before marking Phase 1 complete. Test rooms on two actual phones during Phase 2.
+
+## Source package and development order
+
+- `docs/FUTARI_SPEC.md`: product behavior, security rules, phase acceptance criteria.
+- `docs/mockups/`: 15 reference images for teacher and learner screens.
+- `src/lib/game/`: original content schemas, protocol, projection, and grading logic.
+- `src/lib/copy/ja.ts`: original Japanese interface copy, extended for auth errors.
+- `supabase/migrations/0001_init.sql`: original schema, RLS, room RPCs, realtime policies.
+
+Build in order: Setup → Rooms → Engine + Game 1 → Games 2 and 3 → Content → Resilience.
+The teacher holds full state; `toGuestView()` is the only projection sent to the
+learner. The learner must never query round payloads. Study sessions make no OpenAI
+calls and have no timers, scores, recording, or automatic speech assessment.
+
+Before later implementation, resolve section 16 with the owner: list format,
+disconnect presentation, round-selection policy, distractor-reading checks, and
+admin protection. The Game 2 sample in the spec is illustrative: real fixtures
+need UUIDs and all nine example combinations.
