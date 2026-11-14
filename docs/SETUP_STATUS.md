@@ -72,8 +72,18 @@ Vitest tests, and a Webpack production build. Local browser checks verified:
 - Invalid PIN shows the not-found message and preserves all four digits.
 - An Incognito anonymous learner joins the teacher's room.
 - Learner Presence reaches “Connected to Sensei.”
+- Reopening the host URL restores the same PIN and shows the learner connected.
+- Closing on Sensei shows the closed state on both screens; Seito remains closed
+  after refresh.
 
-Reload, close, and third-participant checks remain pending at this checkpoint.
+GitHub Checks run 43583928832 passed the standard full check suite, and the Vercel
+preview built successfully. A local Next.js hydration warning was inspected:
+its diff shows browser-extension attributes (`bis_skin_checked`, `bis_register`,
+and `__processed_*`) injected into Next.js metadata markup. No global hydration
+suppression or extension setting was added.
+
+Active learner reload and third-participant/own-room browser checks remain pending
+at this checkpoint.
 Two actual phones are still required before marking Phase 2 complete. See
 `docs/ROOM_TESTING.md`. Game selection/start is not wired in this transport slice.
 No new database schema or protocol event was introduced.
