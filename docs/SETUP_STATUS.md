@@ -28,33 +28,37 @@ completed successfully on Node 24.22.2: installation, lint, full TypeScript, all
 14 Vitest tests, and the production build passed. The lint warning from the initial
 PostCSS config has since been fixed.
 
-Recovered the generated lockfile from artifact 14097788370 and verified its ZIP
-SHA-256 against GitHub's artifact digest. Direct dependencies are pinned to those
-resolved versions, and CI now uses `npm ci`. A fresh CI run must validate this
-reproducible-install change.
+The lockfile was recovered from GitHub's artifact and its SHA-256 verified.
+Dependencies are pinned and CI uses `npm ci`. The subsequent run
+[43560084827](https://github.com/fadiyaha30/futari/actions/runs/43560084827)
+passed installation, lint, type checking, all 14 tests, and the production build.
+PR #1 is merged. The offline dependency-cache workflow also passed in run
+43560084858; its artifact has not yet been downloaded locally.
 
-Node 24.22.2 is now installed locally under nvm and its version is verified.
-Local `npm ci` remains blocked by DNS resolution to registry.npmjs.org.
-The Vercel foundation is deployed on the existing Hobby account at
-https://futari-red-one.vercel.app. The Japanese home page was verified in Chrome;
-room controls remain disabled until Phase 2. Supabase is signed in and a Free
-organization named `Futari` exists. The new-project form is prepared with name
-`futari` and region Northeast Asia (Tokyo), awaiting the owner's database-password
-entry and project creation. No database migration or live anonymous sign-in
-verification has happened yet. `supabase/verify.sql` contains the read-only checks
-to run after applying the migration.
+Node 24.22.2 is installed locally under nvm. Local dependency installation remains
+blocked by DNS resolution to registry.npmjs.org; local full checks have not run.
+
+The Vercel foundation is deployed at https://futari-red-one.vercel.app.
+Both public Supabase environment variables are saved in Vercel and in the ignored
+local `.env.local`. Redeployment with those values is pending Vercel's email
+identity verification. Deployed anonymous sign-in has not yet been verified.
+
+Supabase Free project `futari` (`uaafzspxzuwpngdkxlsf`) exists in the Tokyo region.
+Anonymous sign-ins are enabled. Migration `0001_init.sql` ran successfully on
+14 November 2026. A query verified all six public application tables have RLS
+on. Both room functions were verified as SECURITY DEFINER, executable by
+`authenticated`, and not executable by `anon`. The private Realtime policies
+were included in the successful migration; independent policy verification and
+saving the private-only Realtime setting remain pending.
 
 ## Finish Phase 1
 
-1. Run `nvm use` and `npm ci` locally when npm network access is restored.
-2. Confirm the new lockfile-based CI run passes; run `npm run check` locally.
-3. Complete the prepared Supabase project form with a private database password;
-   enable anonymous sign-in, disable public Realtime channels, and apply
-   `supabase/migrations/0001_init.sql`. Run `supabase/verify.sql` afterward.
-4. Add the public project URL/key to `.env.local` and verify a new anonymous user
-   appears in Supabase and persists across reloads.
-5. Add the two public Supabase environment variables to the existing Vercel
-   project, redeploy, and verify the deployed anonymous flow.
+1. Complete Vercel email identity verification and redeploy the saved environment.
+2. Verify a new anonymous user appears in Supabase and persists across reloads.
+3. Disable public Realtime channels, save, and verify the setting persists.
+4. Run the remaining Realtime policy query in `supabase/verify.sql`.
+5. Download the prepared dependency-cache artifact or restore npm network access,
+   install locally, and run `npm run check` and the local app.
 
 Continue to Phase 2 only after these checks pass. The original downloaded PDFs and
 ZIP are unchanged in Downloads; repository docs come from the ZIP's Markdown spec.
