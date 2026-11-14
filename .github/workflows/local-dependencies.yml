@@ -1,0 +1,32 @@
+name: Prepare local dependencies
+
+# Bootstrap a verified npm cache for this project's Apple Silicon development
+# machine when its terminal cannot reach npm. Contains public packages only.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/local-dependencies.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  cache:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Download locked dependencies for macOS arm64
+        run: npm ci --os=darwin --cpu=arm64 --ignore-scripts --no-audit --no-fund --cache .npm-cache
+      - name: Package the content-addressed cache
+        run: tar -czf futari-npm-cache.tgz -C .npm-cache _cacache
+      - uses: actions/upload-artifact@v4
+        with:
+          name: futari-npm-cache
+          path: futari-npm-cache.tgz
+          compression-level: 0
+          retention-days: 1
