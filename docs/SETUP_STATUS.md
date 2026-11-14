@@ -33,13 +33,16 @@ SHA-256 against GitHub's artifact digest. Direct dependencies are pinned to thos
 resolved versions, and CI now uses `npm ci`. A fresh CI run must validate this
 reproducible-install change.
 
-Local dependency installation remains blocked by DNS resolution to npm; local
-Node 24 installation has not yet been verified. Supabase provisioning, database
-migration, live sign-in, and Vercel deployment are still pending.
+Node 24.22.2 is now installed locally under nvm and its version is verified.
+Local `npm ci` remains blocked by DNS resolution to registry.npmjs.org.
+The Vercel project `futari` has been created on the existing Hobby account;
+deployment is paused at Vercel's email identity-verification step. Supabase is
+waiting for account sign-in/connection. No database migration or live anonymous
+sign-in verification has happened yet.
 
 ## Finish Phase 1
 
-1. Install Node 24 and run `npm ci` locally when npm network access is restored.
+1. Run `nvm use` and `npm ci` locally when npm network access is restored.
 2. Confirm the new lockfile-based CI run passes; run `npm run check` locally.
 3. Create Supabase in Tokyo, enable anonymous sign-in, disable public Realtime
    channels, and apply `supabase/migrations/0001_init.sql`.
