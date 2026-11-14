@@ -75,6 +75,9 @@ export const ja = {
   },
 
   g1: {
+    loading: "問題を読み込んでいます…",
+    submitting: "送信中…",
+    awaitingResult: "回答を送信しました。結果を待っています…",
     senseiInstruction: "この文を自然に読み上げてください。生徒に頼まれたら、もう一度読んでください。",
     seitoChoosing: "生徒が選んでいます…",
     seitoInstruction: "先生の声を聞いて、聞こえた文を選んでください。",

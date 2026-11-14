@@ -1,37 +1,38 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useReducer, useRef, useState } from "react";
+import { z } from "zod";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/browser";
 import { ensureAnonymousSession } from "@/lib/supabase/session";
 import { toGuestView, type HostState } from "@/lib/game/host";
-import { CHANNEL, EVENT, GuestAction, ViewMessage, type GuestView } from "@/lib/game/protocol";
+import { committedHostReducer, HostSession, HostSnapshot, type Commit, type HostCommand } from "@/lib/game/session";
+import { CHANNEL, EVENT, GuestAction, GuestView, ViewMessage } from "@/lib/game/protocol";
 import { readRoom } from "@/lib/rooms/client";
-import { hasPeer, initialLobby, isMember, LobbySnapshot, type Role, type Room } from "@/lib/rooms/model";
+import { nextGame1Round } from "@/lib/rooms/rounds";
+import { hasPeer, initialLobby, isMember, type Role, type Room } from "@/lib/rooms/model";
 
-type Screen = {
-  room: Room | null;
-  view: GuestView | null;
-  peer: boolean;
-  ready: boolean;
-  error: "unavailable" | "connection" | null;
-};
-const empty: Screen = { room: null, view: null, peer: false, ready: false, error: null };
+type Screen = { room: Room | null; view: GuestView | null; viewSeq: number; peer: boolean; ready: boolean; error: "unavailable" | "connection" | null; noMore: boolean };
+const empty: Screen = { room: null, view: null, viewSeq: -1, peer: false, ready: false, error: null, noMore: false };
+const SavedSession = z.object({ host_state: HostSnapshot.nullable(), seq: z.number().int().nonnegative(), guest_view: GuestView, status: z.enum(["open", "active", "closed"]) });
 
-/** Phase 2 transport: private Presence, lobby views, hello and room closing.
- * Round payloads are never queried here. Host snapshots are read only by Sensei.
- */
 export function useRoom(roomId: string, role: Role) {
   const [screen, setScreen] = useState<Screen>(empty);
+  const [hostState, dispatchHost] = useReducer(committedHostReducer, null);
   const [attempt, setAttempt] = useState(0);
-  const [closing, setClosing] = useState(false);
-  const closeRef = useRef<(() => Promise<void>) | null>(null);
-  const closeLocked = useRef(false);
+  const [working, setWorking] = useState(false);
+  const [pending, setPending] = useState(false);
+  const pendingRound = useRef<number | null>(null);
+  const locked = useRef(false);
+  const commands = useRef<{
+    host: (command: HostCommand | "next") => Promise<void>;
+    send: (action: GuestAction) => Promise<void>;
+  } | null>(null);
 
   useEffect(() => {
     let disposed = false;
     let channel: RealtimeChannel | undefined;
-    let hostState: HostState | undefined;
+    let controller: HostSession | undefined;
     let currentRoom: Room;
     let seq = -1;
     let syncVersion = 0;
@@ -39,146 +40,166 @@ export function useRoom(roomId: string, role: Role) {
     const update = (change: Partial<Screen>) => {
       if (!disposed) setScreen((previous) => ({ ...previous, ...change }));
     };
-    // Everything broadcast or persisted in guest_view is a host projection.
-    const broadcast = async () => {
-      if (!hostState || !channel) return;
-      return channel.send({ type: "broadcast", event: EVENT.view, payload: { seq, view: toGuestView(hostState) } });
+    const receive = (payload: unknown) => {
+      const message = ViewMessage.safeParse(payload);
+      if (disposed || !message.success || message.data.seq <= seq) return;
+      seq = message.data.seq;
+      const view = message.data.view;
+      pendingRound.current = null;
+      setPending(false);
+      update({ view, viewSeq: seq });
     };
-
-    async function persistHost(closed: boolean) {
-      if (!hostState) throw new Error("Host state unavailable");
-      const snapshot = await client.from("room_snapshots").upsert({ room_id: roomId, host_state: hostState, updated_at: new Date().toISOString() });
-      if (snapshot.error) throw snapshot.error;
-      const changed = await client.from("rooms").update({
-        guest_view: toGuestView(hostState), view_seq: seq,
-        ...(closed ? { status: "closed" } : {}),
-      }).eq("id", roomId).eq("host_id", currentRoom.host_id).select("id").single();
-      if (changed.error) throw changed.error;
-    }
+    const publish = async (message: ViewMessage) => {
+      if (disposed || !channel) return;
+      const result = await channel.send({ type: "broadcast", event: EVENT.view, payload: message });
+      if (result !== "ok") throw new Error("View delivery failed");
+    };
+    const persist = async (commit: Commit) => {
+      const { data, error } = await client.rpc("save_host_session", {
+        p_room_id: roomId, p_expected_seq: commit.expectedSeq,
+        p_host_state: commit.state, p_guest_view: commit.view,
+        p_round_id: commit.result?.roundId ?? null, p_game: commit.result?.game ?? null,
+        p_result: commit.result ? { view: commit.result.view } : null,
+      });
+      if (error) throw error;
+      return z.number().int().nonnegative().parse(data);
+    };
 
     async function start() {
       update(empty);
+      dispatchHost(null);
+      pendingRound.current = null;
+      setPending(false);
       client = createClient();
-      const session = await ensureAnonymousSession();
+      const identity = await ensureAnonymousSession();
       if (disposed) return;
       try {
         currentRoom = await readRoom(roomId);
-        if (!isMember(currentRoom, session.user.id, role) || Date.parse(currentRoom.expires_at) <= Date.now()) {
-          throw new Error("Room unavailable");
-        }
+        if (!isMember(currentRoom, identity.user.id, role) || Date.parse(currentRoom.expires_at) <= Date.now()) throw new Error("Room unavailable");
       } catch {
         update({ error: "unavailable" });
         return;
       }
       if (disposed) return;
-      seq = currentRoom.view_seq;
-      update({ room: currentRoom, view: currentRoom.guest_view });
-      if (currentRoom.status === "closed") {
-        update({ ready: true });
-        return;
-      }
+      receive({ seq: currentRoom.view_seq, view: currentRoom.guest_view });
+      update({ room: currentRoom });
+      if (currentRoom.status === "closed") { update({ ready: true }); return; }
 
       if (role === "sensei") {
-        const snapshot = await client.from("room_snapshots").select("host_state").eq("room_id", roomId).maybeSingle();
-        if (snapshot.error) throw snapshot.error;
+        const { data, error } = await client.rpc("read_host_session", { p_room_id: roomId });
+        if (error) throw error;
+        const saved = SavedSession.parse(data);
         if (disposed) return;
-        hostState = snapshot.data ? LobbySnapshot.parse(snapshot.data.host_state) : initialLobby();
-        if (!snapshot.data) {
-          seq += 1;
-          await persistHost(false);
-        }
-        update({ view: toGuestView(hostState) });
+        const state: HostState = saved.host_state ?? initialLobby();
+        let savedSeq = saved.seq;
+        if (!saved.host_state) savedSeq = await persist({ state, view: toGuestView(state), expectedSeq: saved.seq, result: null });
+        if (disposed) return;
+        const committed = (next: HostState, nextSeq: number) => {
+          if (disposed) return;
+          seq = nextSeq;
+          dispatchHost(next);
+          currentRoom = { ...currentRoom, view_seq: nextSeq, guest_view: toGuestView(next), ...(next.stage === "ended" ? { status: "closed" } : {}) };
+          update({ room: currentRoom, view: toGuestView(next), viewSeq: nextSeq, noMore: false });
+        };
+        controller = new HostSession(state, savedSeq, persist, publish, committed);
+        committed(state, savedSeq);
       }
       if (disposed) return;
       await client.realtime.setAuth();
       if (disposed) return;
-
-      channel = client.channel(CHANNEL(roomId), {
-        config: { private: true, broadcast: { ack: true }, presence: { key: `${session.user.id}:${crypto.randomUUID()}` } },
-      });
+      channel = client.channel(CHANNEL(roomId), { config: {
+        private: true, broadcast: { ack: true }, presence: { key: `${identity.user.id}:${crypto.randomUUID()}` },
+      } });
       channel.on("presence", { event: "sync" }, async () => {
         const version = ++syncVersion;
-        // The host's initial row predates guest_id. Refresh membership before
-        // interpreting untrusted presence metadata as the other participant.
         try {
           const latest = await readRoom(roomId);
           if (disposed || version !== syncVersion || !channel) return;
           currentRoom = latest;
           update({ room: latest, peer: hasPeer(channel.presenceState(), latest, role) });
-        } catch {
-          update({ error: "connection" });
-        }
+          if (role === "seito") receive({ seq: latest.view_seq, view: latest.guest_view });
+        } catch { update({ error: "connection" }); }
       });
       if (role === "sensei") {
         channel.on("broadcast", { event: EVENT.action }, ({ payload }) => {
           const action = GuestAction.safeParse(payload);
-          if (disposed || !action.success || action.data.type !== "hello") return;
-          void broadcast().catch(() => update({ error: "connection" }));
+          if (disposed || !action.success || !controller) return;
+          const operation = action.data.type === "hello" ? controller.hello() : controller.enqueue({ type: "guest", action: action.data });
+          void operation.catch(() => update({ error: "connection" }));
         });
-      } else {
-        channel.on("broadcast", { event: EVENT.view }, ({ payload }) => {
-          const message = ViewMessage.safeParse(payload);
-          if (disposed || !message.success || message.data.seq <= seq) return;
-          seq = message.data.seq;
-          update({ view: message.data.view });
-        });
-      }
+      } else channel.on("broadcast", { event: EVENT.view }, ({ payload }) => receive(payload));
 
+      commands.current = {
+        host: async (command) => {
+          if (!controller || role !== "sensei" || disposed) return;
+          if (command === "next") {
+            await controller.enqueue(async (state) => {
+              if (disposed || (state.stage !== "lobby" && state.stage !== "g1.result")) return null;
+              const row = await nextGame1Round(state.played);
+              if (disposed) return null;
+              if (!row) { update({ noMore: true }); return null; }
+              return { type: "round", row };
+            });
+          } else await controller.enqueue(command);
+        },
+        send: async (action) => {
+          if (!channel || disposed || role !== "seito") return;
+          const result = await channel.send({ type: "broadcast", event: EVENT.action, payload: GuestAction.parse(action) });
+          if (result !== "ok") throw new Error("Action delivery failed");
+        },
+      };
       channel.subscribe(async (status) => {
         if (disposed || !channel) return;
         if (status !== "SUBSCRIBED") {
-          if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
-            update({ ready: false, peer: false, error: "connection" });
-          }
+          if (["CHANNEL_ERROR", "TIMED_OUT", "CLOSED"].includes(status)) update({ ready: false, peer: false, error: "connection" });
           return;
         }
         try {
-          const tracked = await channel.track({ role, user_id: session.user.id });
-          if (tracked !== "ok") throw new Error("Presence unavailable");
+          if (await channel.track({ role, user_id: identity.user.id }) !== "ok") throw new Error("Presence unavailable");
           if (disposed) return;
-          if (role === "sensei") await broadcast();
-          else await channel.send({ type: "broadcast", event: EVENT.action, payload: { type: "hello" } });
+          if (controller) await controller.hello();
+          else {
+            const latest = await readRoom(roomId);
+            if (disposed) return;
+            update({ room: latest });
+            receive({ seq: latest.view_seq, view: latest.guest_view });
+            await commands.current?.send({ type: "hello" });
+          }
           update({ ready: true, error: null });
-        } catch {
-          update({ error: "connection" });
-        }
+        } catch { update({ error: "connection" }); }
       });
-
-      if (role === "sensei") {
-        closeRef.current = async () => {
-          if (!hostState || disposed) return;
-          hostState = { ...hostState, stage: "ended" };
-          seq += 1;
-          // Broadcast first per the protocol; persist even if delivery fails.
-          try { await broadcast(); } catch { /* Guest restores from the row. */ }
-          await persistHost(true);
-          currentRoom = { ...currentRoom, status: "closed" };
-          update({ room: currentRoom, view: toGuestView(hostState), error: null });
-        };
-      }
     }
-
     void start().catch(() => update({ error: "connection" }));
     return () => {
       disposed = true;
-      closeRef.current = null;
+      commands.current = null;
       if (channel) void client.removeChannel(channel);
     };
   }, [roomId, role, attempt]);
 
-  async function close() {
-    if (!closeRef.current || closeLocked.current) return;
-    closeLocked.current = true;
-    setClosing(true);
-    try {
-      await closeRef.current();
-    } catch {
+  async function host(command: HostCommand | "next") {
+    if (!commands.current || locked.current || !screen.ready) return;
+    locked.current = true;
+    setWorking(true);
+    try { await commands.current.host(command); }
+    catch { setScreen((previous) => ({ ...previous, error: "connection" })); }
+    finally { locked.current = false; setWorking(false); }
+  }
+  async function submit(choice: number) {
+    const view = screen.view;
+    if (role !== "seito" || !screen.ready || !commands.current || view?.kind !== "g1.choose" || pendingRound.current === view.round) return;
+    pendingRound.current = view.round;
+    setPending(true);
+    try { await commands.current.send({ type: "g1.submit", round: view.round, viewSeq: screen.viewSeq, choice }); }
+    catch {
+      pendingRound.current = null;
+      setPending(false);
       setScreen((previous) => ({ ...previous, error: "connection" }));
-    } finally {
-      closeLocked.current = false;
-      setClosing(false);
     }
   }
-
-  return { ...screen, closing, close, retry: () => setAttempt((value) => value + 1) };
+  return {
+    ...screen, hostState, working, pending, submit,
+    next: () => host("next"), lobby: () => host({ type: "lobby" }),
+    close: () => host({ type: "end" }), retry: () => setAttempt((value) => value + 1),
+  };
 }

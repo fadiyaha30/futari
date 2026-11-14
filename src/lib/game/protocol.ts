@@ -81,10 +81,11 @@ export const ViewMessage = z.object({ seq: z.number().int().nonnegative(), view:
 export const GuestAction = z.discriminatedUnion("type", [
   // Sent on connect and rejoin; Sensei answers with the current view
   z.object({ type: z.literal("hello") }),
-  z.object({ type: z.literal("g1.submit"), round: Round, choice: z.number().int().min(0) }),
+  z.object({ type: z.literal("g1.submit"), round: Round, viewSeq: z.number().int().nonnegative(), choice: z.number().int().min(0) }),
   z.object({
     type: z.literal("g3.submit"),
     round: Round,
+    viewSeq: z.number().int().nonnegative(),
     choices: z.array(z.number().int().min(0)),
   }),
 ]);

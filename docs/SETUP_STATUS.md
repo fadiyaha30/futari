@@ -86,4 +86,21 @@ Active learner reload and third-participant/own-room browser checks remain pendi
 at this checkpoint.
 Two actual phones are still required before marking Phase 2 complete. See
 `docs/ROOM_TESTING.md`. Game selection/start is not wired in this transport slice.
-No new database schema or protocol event was introduced.
+No new database schema or protocol event was introduced in Phase 2.
+
+## Phase 3 work in progress
+
+Game 1 screens, a committed-state host reducer, serialized guest submissions,
+validated host restoration, approved round loading, and persist-before-broadcast
+are implemented on the Game 1 branch. New migration 0002 makes snapshot, view,
+sequence and per-round result writes atomic, with stale-host conflict rejection
+and exact-retry handling. The original engine was extended; two bounds guards
+were fixed so malformed answer indices are rejected without throwing.
+
+Local lint, strict TypeScript, all 27 unit tests, and the Webpack production build
+passed. The isolated PostgreSQL CI job exercises both migrations, snapshot/view
+rollback, result deduplication, member restrictions and learner RLS. Its result,
+live migration, sample seed, and browser/two-phone Game 1 checks are pending at
+this checkpoint. Phase 3 is not marked complete.
+
+Canonical production address: https://futari-benkyoukai-n3.vercel.app.

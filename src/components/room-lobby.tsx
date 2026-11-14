@@ -1,15 +1,27 @@
 "use client";
 
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { RoomShell } from "./room-shell";
+import { GameOneLearner, GameOneTeacher } from "./game-one";
 import { useRoom } from "@/lib/realtime/use-room";
 import { ja } from "@/lib/copy/ja";
 import type { Role } from "@/lib/rooms/model";
 
 export function RoomLobby({ roomId, role }: { roomId: string; role: Role }) {
   const session = useRoom(roomId, role);
+  const [selected, setSelected] = useState(false);
+  const menu = useRef<HTMLDialogElement>(null);
   const ended = session.room?.status === "closed" || session.view?.kind === "ended";
-  return <RoomShell role={role} pin={session.room?.pin}>
+  const view = session.view;
+  const teacher = session.hostState;
+  const round = view?.kind === "g1.choose" || view?.kind === "g1.result" ? view.round : undefined;
+  const game = role === "sensei" && (teacher?.stage === "g1.choose" || teacher?.stage === "g1.result")
+    ? <GameOneTeacher state={teacher} busy={session.working} ready={session.ready} next={session.next} />
+    : role === "seito" && (view?.kind === "g1.choose" || view?.kind === "g1.result")
+      ? <GameOneLearner key={`${view.kind}:${view.round}`} view={view} ready={session.ready} pending={session.pending} submit={session.submit} /> : null;
+
+  return <RoomShell role={role} pin={session.room?.pin} round={round} onMenu={session.room && !ended ? () => menu.current?.showModal() : undefined}>
     <div className="room-content">
       {session.error && <div className="room-error" role="alert">
         <p>{session.error === "unavailable" ? ja.room.unavailable : ja.connection.failed}</p>
@@ -20,22 +32,38 @@ export function RoomLobby({ roomId, role }: { roomId: string; role: Role }) {
       {ended ? <>
         <section className="waiting-panel"><h1>{ja.ended.title}</h1><p>{ja.ended.closedBySensei}</p></section>
         <footer className="room-footer"><Link className="button-link secondary" href="/">{ja.ended.backToHome}</Link></footer>
-      </> : session.room && <>
+      </> : session.noMore && role === "sensei" ? <>
+        <section className="waiting-panel"><h1>{ja.session.noMoreRounds}</h1></section>
+        <footer className="room-footer stacked-actions"><button className="primary" disabled={session.working} onClick={session.lobby}>{ja.session.changeGame}</button><button className="secondary" disabled={session.working} onClick={session.close}>{ja.session.endSession}</button></footer>
+      </> : game ?? (session.room && <>
         {role === "sensei" ? <>
           {!session.peer && <section className="waiting-panel">
-            <p className="eyebrow">{ja.room.pinLabel}</p>
-            <h1>{ja.room.tellSeito}</h1>
+            <p className="eyebrow">{ja.room.pinLabel}</p><h1>{ja.room.tellSeito}</h1>
             <div className="pin-digits host-pin" aria-label={`${ja.room.pinLabel} ${session.room.pin}`}>{session.room.pin.split("").map((digit, i) => <span key={i} aria-hidden="true">{digit}</span>)}</div>
             <p className="pin-hint">{ja.room.pinHint}</p>
           </section>}
           <p className={`connection-status ${session.peer ? "connected" : ""}`} role="status"><span aria-hidden="true">●</span>{session.peer ? ja.room.seitoJoined : ja.room.waitingForSeito}</p>
-          {session.peer && <section className="waiting-panel connected-panel"><h1>{ja.room.chooseGame}</h1></section>}
-          <footer className="room-footer"><button className="secondary" disabled={!session.ready || session.closing} onClick={session.close}>{session.closing ? ja.room.closing : ja.room.closeRoom}</button></footer>
+          {session.peer && <section className="game-picker">
+            <h1>{ja.room.chooseGame}</h1>
+            <div role="radiogroup" aria-label={ja.room.chooseGame}>
+              {([1, 2, 3] as const).map((number) => <button key={number} role="radio" aria-checked={number === 1 && selected} className={`game-card ${number === 1 && selected ? "selected" : ""}`} disabled={number !== 1 || session.working} onClick={() => setSelected(true)}><span className={`game-badge game-${number}`}>{`0${number}`}</span><span><strong>{ja.games[number].name}</strong><span>{ja.games[number].description}</span></span></button>)}
+            </div>
+          </section>}
+          <footer className="room-footer stacked-actions">
+            {session.peer && <button className="primary" disabled={!selected || !session.ready || session.working} onClick={session.next}>{session.working ? ja.g1.loading : ja.room.startGame}</button>}
+            <button className="secondary" disabled={!session.ready || session.working} onClick={session.close}>{session.working ? ja.room.closing : ja.room.closeRoom}</button>
+          </footer>
         </> : <>
           <p className={`connection-status ${session.peer ? "connected" : ""}`} role="status"><span aria-hidden="true">●</span>{session.peer ? ja.room.connectedToSensei : ja.room.waiting}</p>
           <section className="waiting-panel guest-waiting"><h1>{ja.room.senseiChoosingGame}</h1><p>{ja.room.senseiChoosingGameHint}</p></section>
         </>}
-      </>}
+      </>)}
     </div>
+    {role === "sensei" && <dialog ref={menu} className="session-menu" aria-labelledby="session-menu-title">
+      <h2 id="session-menu-title">{ja.session.title}</h2>
+      <button disabled={session.working || !round} onClick={() => { menu.current?.close(); void session.lobby(); }}><strong>{ja.session.changeGame}</strong><span>{ja.session.changeGameDescription}</span></button>
+      <button className="end-session" disabled={session.working} onClick={() => { menu.current?.close(); void session.close(); }}><strong>{ja.session.endSession}</strong><span>{ja.session.endSessionDescription}</span></button>
+      <button className="secondary" onClick={() => menu.current?.close()}>{ja.session.backToRound}</button>
+    </dialog>}
   </RoomShell>;
 }
