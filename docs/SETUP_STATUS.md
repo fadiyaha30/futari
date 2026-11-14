@@ -35,21 +35,26 @@ reproducible-install change.
 
 Node 24.22.2 is now installed locally under nvm and its version is verified.
 Local `npm ci` remains blocked by DNS resolution to registry.npmjs.org.
-The Vercel project `futari` has been created on the existing Hobby account;
-deployment is paused at Vercel's email identity-verification step. Supabase is
-waiting for account sign-in/connection. No database migration or live anonymous
-sign-in verification has happened yet.
+The Vercel foundation is deployed on the existing Hobby account at
+https://futari-red-one.vercel.app. The Japanese home page was verified in Chrome;
+room controls remain disabled until Phase 2. Supabase is signed in and a Free
+organization named `Futari` exists. The new-project form is prepared with name
+`futari` and region Northeast Asia (Tokyo), awaiting the owner's database-password
+entry and project creation. No database migration or live anonymous sign-in
+verification has happened yet. `supabase/verify.sql` contains the read-only checks
+to run after applying the migration.
 
 ## Finish Phase 1
 
 1. Run `nvm use` and `npm ci` locally when npm network access is restored.
 2. Confirm the new lockfile-based CI run passes; run `npm run check` locally.
-3. Create Supabase in Tokyo, enable anonymous sign-in, disable public Realtime
-   channels, and apply `supabase/migrations/0001_init.sql`.
+3. Complete the prepared Supabase project form with a private database password;
+   enable anonymous sign-in, disable public Realtime channels, and apply
+   `supabase/migrations/0001_init.sql`. Run `supabase/verify.sql` afterward.
 4. Add the public project URL/key to `.env.local` and verify a new anonymous user
    appears in Supabase and persists across reloads.
-5. Import the repo into Vercel, set Node 24 and the public environment variables,
-   and verify the deployed anonymous flow.
+5. Add the two public Supabase environment variables to the existing Vercel
+   project, redeploy, and verify the deployed anonymous flow.
 
 Continue to Phase 2 only after these checks pass. The original downloaded PDFs and
 ZIP are unchanged in Downloads; repository docs come from the ZIP's Markdown spec.

@@ -4,6 +4,8 @@ A two-person JLPT N3 study web app. A native speaker (先生 / Sensei) and learn
 (生徒 / Seito) sit together with separate phones. The teacher reads aloud and
 controls the session; the learner listens, selects answers, and speaks in person.
 
+Foundation deployment: https://futari-red-one.vercel.app
+
 ## Current status
 
 Phase 1 foundation. The repository includes Next.js App Router, strict TypeScript,
@@ -12,8 +14,9 @@ anonymous sign-in when configured, and game-engine unit tests.
 
 Room buttons are intentionally disabled until Phase 2. Room pages, realtime
 transport, playable screens, content scripts, and admin review are not implemented
-yet. Supabase provisioning, migration execution, live anonymous sign-in verification,
-and Vercel deployment remain necessary to finish Phase 1.
+yet. Supabase project creation, migration execution, and live anonymous sign-in
+verification remain necessary to finish Phase 1. The foundation is deployed to
+Vercel; it still needs the public Supabase environment settings and a redeploy.
 
 ## Local development
 
