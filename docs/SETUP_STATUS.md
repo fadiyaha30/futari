@@ -40,24 +40,22 @@ blocked by DNS resolution to registry.npmjs.org; local full checks have not run.
 
 The Vercel foundation is deployed at https://futari-red-one.vercel.app.
 Both public Supabase environment variables are saved in Vercel and in the ignored
-local `.env.local`. Redeployment with those values is pending Vercel's email
-identity verification. Deployed anonymous sign-in has not yet been verified.
+local `.env.local`. Production deployment `0abc7d1` succeeded with those values. Deployed anonymous
+sign-in was verified in Supabase: a new anonymous user appeared, and reloading
+the app preserved the same user without creating another account.
 
 Supabase Free project `futari` (`uaafzspxzuwpngdkxlsf`) exists in the Tokyo region.
 Anonymous sign-ins are enabled. Migration `0001_init.sql` ran successfully on
 14 November 2026. A query verified all six public application tables have RLS
 on. Both room functions were verified as SECURITY DEFINER, executable by
-`authenticated`, and not executable by `anon`. The private Realtime policies
-were included in the successful migration; independent policy verification and
-saving the private-only Realtime setting remain pending.
+`authenticated`, and not executable by `anon`. Both private Realtime membership policies were independently verified in the
+dashboard (SELECT for receive, INSERT for send, authenticated including anonymous
+sign-ins). Public Realtime access was disabled and the dashboard confirmed
+“Successfully updated realtime settings.”
 
 ## Finish Phase 1
 
-1. Complete Vercel email identity verification and redeploy the saved environment.
-2. Verify a new anonymous user appears in Supabase and persists across reloads.
-3. Disable public Realtime channels, save, and verify the setting persists.
-4. Run the remaining Realtime policy query in `supabase/verify.sql`.
-5. Download the prepared dependency-cache artifact or restore npm network access,
+1. Download the prepared dependency-cache artifact or restore npm network access,
    install locally, and run `npm run check` and the local app.
 
 Continue to Phase 2 only after these checks pass. The original downloaded PDFs and
