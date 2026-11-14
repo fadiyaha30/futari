@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { G1Payload } from "./content";
 import { toGuestView, type HostState } from "./host";
 import { HostSession, HostSnapshot, transitionHost, type Commit } from "./session";
-import { GuestAction } from "./protocol";
+import { GuestAction, ViewMessage } from "./protocol";
 
 const row = { id: "b96351ee-6aa3-4441-a7cf-95feafbddc77", game: 1 as const, payload: G1Payload.parse({
   sentence: "電車が止まったので、会社に遅れました。",
@@ -17,6 +17,12 @@ const choosing = transitionHost(lobby, { type: "round", row })!;
 const answer = { type: "guest" as const, action: { type: "g1.submit" as const, viewSeq: 4, round: 1, choice: 1 } };
 
 describe("durable host session", () => {
+  it("rejects malformed Game 1 views before a renderer can index missing options", () => {
+    expect(ViewMessage.safeParse({ seq: 1, view: { kind: "g1.choose", round: 1, options: [] } }).success).toBe(false);
+    const result = toGuestView(transitionHost(choosing, answer)!);
+    expect(ViewMessage.safeParse({ seq: 2, view: { ...result, selected: 9 } }).success).toBe(false);
+    expect(GuestAction.safeParse({ type: "g1.submit", viewSeq: 1, round: 1, choice: 3 }).success).toBe(false);
+  });
   it("rejects an old view sequence even when a new game reuses the same round number", async () => {
     const persist = vi.fn(async () => 10);
     const session = new HostSession(choosing, 9, persist, vi.fn(async () => undefined), vi.fn());

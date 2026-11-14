@@ -46,12 +46,12 @@ export function RoomLobby({ roomId, role }: { roomId: string; role: Role }) {
           {session.peer && <section className="game-picker">
             <h1>{ja.room.chooseGame}</h1>
             <div role="radiogroup" aria-label={ja.room.chooseGame}>
-              {([1, 2, 3] as const).map((number) => <button key={number} role="radio" aria-checked={number === 1 && selected} className={`game-card ${number === 1 && selected ? "selected" : ""}`} disabled={number !== 1 || session.working} onClick={() => setSelected(true)}><span className={`game-badge game-${number}`}>{`0${number}`}</span><span><strong>{ja.games[number].name}</strong><span>{ja.games[number].description}</span></span></button>)}
+              {([1, 2, 3] as const).map((number) => <label key={number} className={`game-card ${number === 1 && selected ? "selected" : ""}`}><input type="radio" name="game" value={number} checked={number === 1 && selected} disabled={number !== 1 || session.working} onChange={() => setSelected(true)} /><span className={`game-badge game-${number}`}>{`0${number}`}</span><span><strong>{ja.games[number].name}</strong><span>{ja.games[number].description}</span></span></label>)}
             </div>
           </section>}
           <footer className="room-footer stacked-actions">
-            {session.peer && <button className="primary" disabled={!selected || !session.ready || session.working} onClick={session.next}>{session.working ? ja.g1.loading : ja.room.startGame}</button>}
-            <button className="secondary" disabled={!session.ready || session.working} onClick={session.close}>{session.working ? ja.room.closing : ja.room.closeRoom}</button>
+            {session.peer && <button className="primary" disabled={!selected || !session.ready || session.working} onClick={session.next}>{session.workingAction === "next" ? ja.g1.loading : ja.room.startGame}</button>}
+            <button className="secondary" disabled={!session.ready || session.working} onClick={session.close}>{session.workingAction === "end" ? ja.room.closing : ja.room.closeRoom}</button>
           </footer>
         </> : <>
           <p className={`connection-status ${session.peer ? "connected" : ""}`} role="status"><span aria-hidden="true">●</span>{session.peer ? ja.room.connectedToSensei : ja.room.waiting}</p>

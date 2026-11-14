@@ -153,3 +153,8 @@ mark { color: inherit; background: #f4dda6; border-radius: 3px; padding: 0 1px; 
 .session-menu button span { display: block; font-size: 13px; font-weight: 500; margin-top: 8px; line-height: 1.7; }
 .session-menu button.secondary { text-align: center; }
 .session-menu .end-session { color: #8a2c1e; }
+
+.game-card { cursor: pointer; }
+.game-card input { flex: 0 0 18px; width: 18px; height: 18px; margin-top: 8px; accent-color: var(--role); }
+.game-card:focus-within { outline: 3px solid var(--role); outline-offset: 4px; }
+.game-card:has(input:disabled) { opacity: .55; cursor: not-allowed; background: #e8e2d8; }

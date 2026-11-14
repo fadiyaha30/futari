@@ -97,10 +97,25 @@ sequence and per-round result writes atomic, with stale-host conflict rejection
 and exact-retry handling. The original engine was extended; two bounds guards
 were fixed so malformed answer indices are rejected without throwing.
 
-Local lint, strict TypeScript, all 27 unit tests, and the Webpack production build
+Local lint, strict TypeScript, all 28 unit tests, and the Webpack production build
 passed. The isolated PostgreSQL CI job exercises both migrations, snapshot/view
 rollback, result deduplication, member restrictions and learner RLS. Its result,
 live migration, sample seed, and browser/two-phone Game 1 checks are pending at
 this checkpoint. Phase 3 is not marked complete.
 
 Canonical production address: https://futari-benkyoukai-n3.vercel.app.
+
+Game 1 browser verification (14 November): the live migration and approved sample
+were applied successfully. A teacher and an Incognito learner completed the
+wrong-answer path; reopening restored the choose/result screens and locked
+submitted answers. The teacher reached no-more-rounds without repeating content,
+then ended the session. A live read-only query confirmed status closed, seq 4,
+both saved stages ended, and exactly one result row. A leading-zero PIN joined
+successfully. Own-room and third-independent-profile rejection were verified.
+The correct-answer UI was also verified in a fresh room: correct label, gloss,
+highlighted text and locked result. Actual two-phone/wire-traffic acceptance
+remains pending.
+
+GitHub run 43605159172 passed both the standard app checks and isolated PostgreSQL
+checks. Follow-up native-radio and malformed-view validation fixes require a
+fresh CI run. No claim of real-device acceptance is made.

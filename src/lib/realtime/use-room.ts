@@ -21,6 +21,7 @@ export function useRoom(roomId: string, role: Role) {
   const [hostState, dispatchHost] = useReducer(committedHostReducer, null);
   const [attempt, setAttempt] = useState(0);
   const [working, setWorking] = useState(false);
+  const [workingAction, setWorkingAction] = useState<HostCommand["type"] | "next" | null>(null);
   const [pending, setPending] = useState(false);
   const pendingRound = useRef<number | null>(null);
   const locked = useRef(false);
@@ -181,9 +182,10 @@ export function useRoom(roomId: string, role: Role) {
     if (!commands.current || locked.current || !screen.ready) return;
     locked.current = true;
     setWorking(true);
+    setWorkingAction(command === "next" ? "next" : command.type);
     try { await commands.current.host(command); }
     catch { setScreen((previous) => ({ ...previous, error: "connection" })); }
-    finally { locked.current = false; setWorking(false); }
+    finally { locked.current = false; setWorking(false); setWorkingAction(null); }
   }
   async function submit(choice: number) {
     const view = screen.view;
@@ -198,7 +200,7 @@ export function useRoom(roomId: string, role: Role) {
     }
   }
   return {
-    ...screen, hostState, working, pending, submit,
+    ...screen, hostState, working, workingAction, pending, submit,
     next: () => host("next"), lobby: () => host({ type: "lobby" }),
     close: () => host({ type: "end" }), retry: () => setAttempt((value) => value + 1),
   };
