@@ -133,21 +133,26 @@ Sensei's phone is the **host**: it holds HostState, loads rounds, grades answers
 
 1. Compute the new HostState (pure functions in `host.ts`).
 2. `view = toGuestView(state)`; `seq = seq + 1`.
-3. Broadcast event `view` with `{ seq, view }`.
-4. Persist: upsert `room_snapshots.host_state`, and update `rooms.guest_view` and `rooms.view_seq`.
-5. When a round finishes (Game 1 or 3 submit; Game 2 Next round), insert a `room_results` row.
+3. Commit through `save_host_session`: atomically save `room_snapshots.host_state`,
+   `rooms.guest_view`, and the incremented `rooms.view_seq`, checking the previous
+   sequence under a row lock. When a round finishes, insert its `room_results`
+   row in the same transaction. The `(room_id, round_id)` result is unique.
+4. Broadcast event `view` with the committed `{ seq, view }` only after the save
+   succeeds. A failed save must not reveal an uncommitted result.
+5. Exact retries after a lost response return the committed sequence without
+   logging again. A stale competing host receives a conflict and must reload.
 
 **Rejoin**
 
 - Seito: reload `/play/<roomId>` → call `join_room(pin)` again if needed → render `rooms.guest_view` → subscribe → send `hello`. Works even if Sensei is briefly offline.
-- Sensei: reload `/host/<roomId>` → read `room_snapshots.host_state` and `rooms.view_seq` → subscribe → rebroadcast the current view.
+- Sensei: reload `/host/<roomId>` → call `read_host_session(roomId)` for a consistent snapshot and sequence → subscribe → rebroadcast the current view.
 
 ### 4.2 Implementation notes
 
 - Open channels with ``supabase.channel(`room:${roomId}`, { config: { private: true } })``. If subscription is rejected after sign-in, call `supabase.realtime.setAuth()` before subscribing.
 - In the Supabase Realtime settings, disable public channel access so only private channels work.
 - Seito ignores any `view` whose `seq` is less than or equal to the last one it rendered.
-- Sensei ignores any `action` for which `applyGuestAction()` returns `null`.
+- Sensei rejects submits whose `viewSeq` differs from the committed view sequence, then ignores any action for which `applyGuestAction()` returns `null`. This rejects delayed submits even after round numbering restarts.
 - Keep HostState in a React reducer on the host page. Keep components free of game rules; rules live in `src/lib/game`.
 
 ---
@@ -179,8 +184,8 @@ Defined in Appendix A.3 (`protocol.ts`).
 | type | Payload | Host response |
 |---|---|---|
 | `hello` | — | Rebroadcast the current view with the current seq. |
-| `g1.submit` | `{ round, choice }` | `applyGuestAction` → `g1.result`; broadcast; persist; insert result. |
-| `g3.submit` | `{ round, choices[] }` | `applyGuestAction` → `g3.result`; broadcast; persist; insert result. |
+| `g1.submit` | `{ round, viewSeq, choice }` | `applyGuestAction` → `g1.result`; broadcast; persist; insert result. |
+| `g3.submit` | `{ round, viewSeq, choices[] }` | `applyGuestAction` → `g3.result`; broadcast; persist; insert result. |
 
 Game 2 has no Seito action. Sensei's own taps change HostState directly.
 
@@ -282,7 +287,7 @@ When a game starts or Next round is tapped, Sensei's client fetches one random `
 
 ## 8. Database
 
-Migration: Appendix A.1. Content is written with the service role (scripts, admin routes); the app reads through row-level security.
+Migrations: Appendix A.1 plus `supabase/migrations/0002_atomic_sessions.sql` for atomic host saves and consistent host reads. Content is written with the service role (scripts, admin routes); the app reads through row-level security.
 
 | Table | Holds | Read access |
 |---|---|---|
@@ -297,6 +302,8 @@ Migration: Appendix A.1. Content is written with the service role (scripts, admi
 |---|---|
 | `create_room()` | Closes expired rooms and the caller's older rooms, picks a free random 4-digit PIN, returns `out_room_id`, `out_pin`. |
 | `join_room(p_pin)` | Joins an open, unexpired room. Rejects the host and a third person; the same guest may rejoin. Sets status `active`. Not found raises SQLSTATE `P0002`. |
+| `read_host_session(p_room_id)` | Host-only consistent snapshot, public view and sequence; other signed-in callers receive no data. |
+| `save_host_session(...)` | Host-only atomic snapshot/view/sequence/result save, exact-retry deduplication, and stale-sequence rejection. Commit precedes broadcast. |
 
 Payload shapes (Appendix A.2):
 
@@ -817,7 +824,7 @@ export const G1Payload = z
       .length(3),
     correctIndex: z.number().int().min(0).max(2),
   })
-  .refine((p) => p.options[p.correctIndex].text === p.sentence, {
+  .refine((p) => p.options[p.correctIndex]?.text === p.sentence, {
     message: "The correct option must match the spoken sentence exactly",
   })
   .refine(
@@ -932,13 +939,13 @@ export const GuestView = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("lobby") }),
 
   // Game 1: option texts only, no spans, no gloss, no answer
-  z.object({ kind: z.literal("g1.choose"), round: Round, options: z.array(z.string()) }),
+  z.object({ kind: z.literal("g1.choose"), round: Round, options: z.array(z.string()).length(3) }),
   z.object({
     kind: z.literal("g1.result"),
     round: Round,
-    options: z.array(z.object({ text: z.string(), changed: Span, gloss: Gloss })),
-    selected: z.number().int(),
-    correct: z.number().int(),
+    options: z.array(z.object({ text: z.string(), changed: Span, gloss: Gloss })).length(3),
+    selected: z.number().int().min(0).max(2),
+    correct: z.number().int().min(0).max(2),
   }),
 
   // Game 2: waiting, then only the chosen pair (no example sentence)
@@ -974,10 +981,11 @@ export const ViewMessage = z.object({ seq: z.number().int().nonnegative(), view:
 export const GuestAction = z.discriminatedUnion("type", [
   // Sent on connect and rejoin; Sensei answers with the current view
   z.object({ type: z.literal("hello") }),
-  z.object({ type: z.literal("g1.submit"), round: Round, choice: z.number().int().min(0) }),
+  z.object({ type: z.literal("g1.submit"), round: Round, viewSeq: z.number().int().nonnegative(), choice: z.number().int().min(0).max(2) }),
   z.object({
     type: z.literal("g3.submit"),
     round: Round,
+    viewSeq: z.number().int().nonnegative(),
     choices: z.array(z.number().int().min(0)),
   }),
 ]);
@@ -1101,7 +1109,7 @@ export function gradeG3(data: G3Payload, selected: number[]): Outcome[] {
  */
 export function applyGuestAction(s: HostState, a: GuestAction): HostState | null {
   if (a.type === "g1.submit" && s.stage === "g1.choose" && a.round === s.round) {
-    if (a.choice >= s.data.options.length) return null;
+    if (!Number.isInteger(a.choice) || a.choice < 0 || a.choice >= s.data.options.length) return null;
     const review: ReviewItem[] =
       a.choice === s.data.correctIndex
         ? []

@@ -25,7 +25,7 @@ export const G1Payload = z
       .length(3),
     correctIndex: z.number().int().min(0).max(2),
   })
-  .refine((p) => p.options[p.correctIndex].text === p.sentence, {
+  .refine((p) => p.options[p.correctIndex]?.text === p.sentence, {
     message: "The correct option must match the spoken sentence exactly",
   })
   .refine(

@@ -39,13 +39,13 @@ export const GuestView = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("lobby") }),
 
   // Game 1: option texts only, no spans, no gloss, no answer
-  z.object({ kind: z.literal("g1.choose"), round: Round, options: z.array(z.string()) }),
+  z.object({ kind: z.literal("g1.choose"), round: Round, options: z.array(z.string()).length(3) }),
   z.object({
     kind: z.literal("g1.result"),
     round: Round,
-    options: z.array(z.object({ text: z.string(), changed: Span, gloss: Gloss })),
-    selected: z.number().int(),
-    correct: z.number().int(),
+    options: z.array(z.object({ text: z.string(), changed: Span, gloss: Gloss })).length(3),
+    selected: z.number().int().min(0).max(2),
+    correct: z.number().int().min(0).max(2),
   }),
 
   // Game 2: waiting, then only the chosen pair (no example sentence)
@@ -81,10 +81,11 @@ export const ViewMessage = z.object({ seq: z.number().int().nonnegative(), view:
 export const GuestAction = z.discriminatedUnion("type", [
   // Sent on connect and rejoin; Sensei answers with the current view
   z.object({ type: z.literal("hello") }),
-  z.object({ type: z.literal("g1.submit"), round: Round, choice: z.number().int().min(0) }),
+  z.object({ type: z.literal("g1.submit"), round: Round, viewSeq: z.number().int().nonnegative(), choice: z.number().int().min(0).max(2) }),
   z.object({
     type: z.literal("g3.submit"),
     round: Round,
+    viewSeq: z.number().int().nonnegative(),
     choices: z.array(z.number().int().min(0)),
   }),
 ]);

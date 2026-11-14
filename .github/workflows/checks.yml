@@ -24,3 +24,36 @@ jobs:
         run: npm ci
       - name: Check types, lint, game rules, and production build
         run: npm run check
+
+  database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: futari-ci-only
+          POSTGRES_DB: futari_test
+        ports: [5432:5432]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: localhost
+      PGPORT: "5432"
+      PGUSER: postgres
+      PGPASSWORD: futari-ci-only
+      PGDATABASE: futari_test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create isolated Supabase interfaces
+        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/bootstrap.sql
+      - name: Apply migrations
+        run: |
+          for migration in supabase/migrations/*.sql; do
+            psql -v ON_ERROR_STOP=1 -f "$migration"
+          done
+      - name: Check atomic saves, retries, permissions and room membership
+        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/sessions.sql

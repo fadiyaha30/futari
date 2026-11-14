@@ -61,7 +61,7 @@ describe("guest information boundary", () => {
   });
 
   it("reveals Game 1 answers only after a valid submission", () => {
-    const result = applyGuestAction(g1State, { type: "g1.submit", round: 1, choice: 1 });
+    const result = applyGuestAction(g1State, { type: "g1.submit", viewSeq: 1, round: 1, choice: 1 });
     expect(result?.stage).toBe("g1.result");
     expect(toGuestView(result!)).toMatchObject({ kind: "g1.result", correct: 0, selected: 1 });
     expect(result?.log[0].review).toEqual([{ ...g1.options[0].gloss, reason: "chose", chosen: "送る" }]);
@@ -74,28 +74,28 @@ describe("grading and action validation", () => {
   });
 
   it("ignores stale, out-of-stage, and out-of-range Game 1 actions", () => {
-    expect(applyGuestAction(g1State, { type: "g1.submit", round: 2, choice: 0 })).toBeNull();
-    expect(applyGuestAction(g1State, { type: "g3.submit", round: 1, choices: [0] })).toBeNull();
-    expect(applyGuestAction(g1State, { type: "g1.submit", round: 1, choice: 3 })).toBeNull();
+    expect(applyGuestAction(g1State, { type: "g1.submit", viewSeq: 1, round: 2, choice: 0 })).toBeNull();
+    expect(applyGuestAction(g1State, { type: "g3.submit", viewSeq: 1, round: 1, choices: [0] })).toBeNull();
+    expect(applyGuestAction(g1State, { type: "g1.submit", viewSeq: 1, round: 1, choice: 3 })).toBeNull();
     expect(applyGuestAction(g1State, { type: "hello" })).toBeNull();
   });
 
   it("ignores a duplicate submit after the result is shown", () => {
-    const action = { type: "g1.submit", round: 1, choice: 0 } as const;
+    const action = { type: "g1.submit", viewSeq: 1, round: 1, choice: 0 } as const;
     const result = applyGuestAction(g1State, action)!;
     expect(applyGuestAction(result, action)).toBeNull();
     expect(result.log).toHaveLength(1);
   });
 
   it("normalizes Game 3 selections and logs omissions and extras", () => {
-    const result = applyGuestAction(g3State, { type: "g3.submit", round: 1, choices: [0, 0, 2, 99] });
+    const result = applyGuestAction(g3State, { type: "g3.submit", viewSeq: 1, round: 1, choices: [0, 0, 2, 99] });
     expect(result).toMatchObject({ stage: "g3.result", choices: [0, 2] });
     expect(result?.log[0].review.map((r) => [r.word, r.reason])).toEqual([["猫", "missed"], ["卵", "mistake"]]);
   });
 
   it("rejects malformed messages before they reach the engine", () => {
-    expect(GuestAction.safeParse({ type: "g1.submit", round: 1, choice: -1 }).success).toBe(false);
-    expect(GuestAction.safeParse({ type: "g3.submit", round: 1, choices: [0.5] }).success).toBe(false);
+    expect(GuestAction.safeParse({ type: "g1.submit", viewSeq: 1, round: 1, choice: -1 }).success).toBe(false);
+    expect(GuestAction.safeParse({ type: "g3.submit", viewSeq: 1, round: 1, choices: [0.5] }).success).toBe(false);
     expect(ViewMessage.safeParse({ seq: -1, view: { kind: "lobby" } }).success).toBe(false);
     expect(ViewMessage.safeParse({ seq: 1, view: { kind: "unknown" } }).success).toBe(false);
   });
@@ -117,8 +117,8 @@ describe("content and recap", () => {
   });
 
   it("counts completed rounds and collects review items without scores", () => {
-    const first = applyGuestAction(g1State, { type: "g1.submit", round: 1, choice: 1 })!;
-    const second = applyGuestAction({ ...g3State, log: first.log }, { type: "g3.submit", round: 1, choices: [0] })!;
+    const first = applyGuestAction(g1State, { type: "g1.submit", viewSeq: 1, round: 1, choice: 1 })!;
+    const second = applyGuestAction({ ...g3State, log: first.log }, { type: "g3.submit", viewSeq: 1, round: 1, choices: [0] })!;
     const log = logG2Round(second);
     expect(buildRecap(log)).toEqual({
       games: [{ game: 1, rounds: 1 }, { game: 3, rounds: 1 }, { game: 2, rounds: 1 }],

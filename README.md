@@ -4,7 +4,7 @@ A two-person JLPT N3 study web app. A native speaker (先生 / Sensei) and learn
 (生徒 / Seito) sit together with separate phones. The teacher reads aloud and
 controls the session; the learner listens, selects answers, and speaks in person.
 
-Foundation deployment: https://futari-red-one.vercel.app
+Foundation deployment: https://futari-benkyoukai-n3.vercel.app
 
 ## Current status
 
@@ -17,7 +17,10 @@ participant, the host persists its lobby snapshot, and the learner restores the
 saved public view on entry. Closing a room broadcasts a projected ended view and
 persists the closed state. Invalid PIN errors preserve the digits.
 
-Game selection/start and playable screens are not wired yet. Content scripts,
+Phase 3 adds the Game 1 picker, choose/result screens and atomic session saves.
+It requires migration `0002_atomic_sessions.sql` and the approved sample in
+`supabase/seed_game1.sql`; see `docs/GAME1_TESTING.md`. Games 2 and 3 remain disabled.
+Content scripts,
 admin review, and the full session menu/recap are later phases. Phase 2 still needs
 the real two-phone acceptance checks in `docs/ROOM_TESTING.md`.
 
