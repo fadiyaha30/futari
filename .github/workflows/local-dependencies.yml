@@ -4,6 +4,8 @@ name: Prepare local dependencies
 # machine when its terminal cannot reach npm. Contains public packages only.
 on:
   workflow_dispatch:
+  pull_request:
+    paths: [.github/workflows/local-dependencies.yml]
   push:
     branches: [main]
     paths: [.github/workflows/local-dependencies.yml]

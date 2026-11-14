@@ -91,3 +91,19 @@ Before later implementation, resolve section 16 with the owner: list format,
 disconnect presentation, round-selection policy, distractor-reading checks, and
 admin protection. The Game 2 sample in the spec is illustrative: real fixtures
 need UUIDs and all nine example combinations.
+
+## Offline dependency bootstrap
+
+When this development machine cannot reach npm, run the **Prepare local
+dependencies** workflow. It downloads exactly the lockfile's public packages for
+macOS arm64, without running package scripts, and retains a content-addressed npm
+cache for one day. Download the `futari-npm-cache` artifact, extract its archive
+into a temporary cache directory, then install with Node 24:
+
+```sh
+npm ci --offline --cache /path/to/extracted-cache
+```
+
+The extracted directory should contain `_cacache`. npm checks package integrity
+against `package-lock.json`. The artifact contains public registry packages and
+no environment files or project secrets.
