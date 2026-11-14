@@ -1,12 +1,11 @@
 # Foundation handoff
 
-Prepared 14 November 2026. Phase 1 is in progress; its external acceptance criteria
-have not yet been met.
+Prepared 14 November 2026. Phase 1 is complete. Phase 2 room transport is in progress.
 
 ## Included
 
 - Next.js App Router scaffold with strict TypeScript, Tailwind, and Japanese fonts.
-- Japanese home layout; room controls disabled until Phase 2.
+- Japanese home layout with create/join actions and the Phase 2 room screens.
 - Supabase client helpers and anonymous session initialization/retry.
 - Original spec, all 15 mockups, game engine/protocol/content schemas, and migration.
 - Vitest tests for game privacy, grading, validation, action handling, and recap.
@@ -60,11 +59,21 @@ dashboard (SELECT for receive, INSERT for send, authenticated including anonymou
 sign-ins). Public Realtime access was disabled and the dashboard confirmed
 “Successfully updated realtime settings.”
 
-## Finish Phase 1
+## Local acceptance and Phase 2
 
-1. Start the development server outside the execution sandbox with
-   `nvm use && npm run dev -- --webpack`, then verify http://localhost:3000.
-2. Confirm the bundled-font change passes standard GitHub CI and deployment.
+On 14 November the owner started the server in Terminal and Chrome successfully
+rendered http://localhost:3000, completing Phase 1's local-running criterion.
+The bundled-font change also deployed successfully on Vercel.
 
-Continue to Phase 2 only after these checks pass. The original downloaded PDFs and
-ZIP are unchanged in Downloads; repository docs come from the ZIP's Markdown spec.
+The Phase 2 implementation has passed local lint, strict TypeScript, all 19
+Vitest tests, and a Webpack production build. Local browser checks verified:
+
+- Teacher creates a room and sees a four-digit PIN.
+- Invalid PIN shows the not-found message and preserves all four digits.
+- An Incognito anonymous learner joins the teacher's room.
+- Learner Presence reaches “Connected to Sensei.”
+
+Reload, close, and third-participant checks remain pending at this checkpoint.
+Two actual phones are still required before marking Phase 2 complete. See
+`docs/ROOM_TESTING.md`. Game selection/start is not wired in this transport slice.
+No new database schema or protocol event was introduced.

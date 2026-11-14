@@ -47,6 +47,11 @@ export const ja = {
   },
 
   room: {
+    creating: "ルームを作成中…",
+    joining: "参加しています…",
+    loading: "ルームを読み込んでいます…",
+    closing: "ルームを閉じています…",
+    unavailable: "このルームを開けません。PINを確認して、もう一度参加してください。",
     pinLabel: "ルームPIN",
     tellSeito: "この番号を生徒に伝えてください",
     pinHint: "声に出すか、画面を生徒に見せてください。",

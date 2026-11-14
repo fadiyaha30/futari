@@ -8,14 +8,18 @@ Foundation deployment: https://futari-red-one.vercel.app
 
 ## Current status
 
-Phase 1 foundation. The repository includes Next.js App Router, strict TypeScript,
-Tailwind, the Japanese home layout, Supabase browser/server helpers, automatic
-anonymous sign-in when configured, and game-engine unit tests.
+Phase 1 setup is complete: local rendering, Vercel deployment, anonymous sign-in,
+the Supabase migration and private-only Realtime have been verified.
 
-Room buttons are intentionally disabled until Phase 2. Room pages, realtime
-transport, playable screens, content scripts, and admin review are not implemented
-yet. The Supabase project, migration, deployed anonymous sign-in and private-only
-Realtime configuration have been verified. See `docs/SETUP_STATUS.md` for evidence.
+Phase 2 room transport is in progress. The home actions create a teacher room or
+open the four-digit learner PIN screen. Private Presence identifies the matching
+participant, the host persists its lobby snapshot, and the learner restores the
+saved public view on entry. Closing a room broadcasts a projected ended view and
+persists the closed state. Invalid PIN errors preserve the digits.
+
+Game selection/start and playable screens are not wired yet. Content scripts,
+admin review, and the full session menu/recap are later phases. Phase 2 still needs
+the real two-phone acceptance checks in `docs/ROOM_TESTING.md`.
 
 ## Local development
 
