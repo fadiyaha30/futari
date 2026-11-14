@@ -20,7 +20,7 @@ and Vercel deployment remain necessary to finish Phase 1.
 ```sh
 nvm install
 nvm use
-npm install
+npm ci
 cp .env.example .env.local
 npm run dev
 ```
@@ -30,9 +30,9 @@ After adding the public settings and restarting the server, the browser reuses a
 existing session or creates an anonymous session on first visit. Reloading should
 preserve the same user ID. Check Authentication → Users in Supabase to verify.
 
-Node 24 is required by the current stable test tooling. Once `package-lock.json`
-is committed, use `npm ci` instead of `npm install`. The initial CI run resolves
-dependencies and retains its lockfile as an artifact for reproducible installs.
+Node 24 is required by the current stable test tooling. Use `npm ci` to install
+the versions in `package-lock.json`. Direct dependencies are pinned to the versions
+verified by GitHub Actions.
 
 ## Supabase setup
 

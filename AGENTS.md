@@ -14,6 +14,6 @@ game engine, protocol, schemas, migration, and Japanese copy instead of replacin
 - Update the spec alongside schema, protocol, or hard-rule changes.
 - Ask the owner about the unresolved decisions in section 16 before implementing them.
 
-Use Node 24 (`nvm use`), `npm ci` once a lockfile is present, and `npm run check`.
+Use Node 24 (`nvm use`), `npm ci`, and `npm run check`.
 Never commit `.env.local`, API keys, generated content containing private lists,
 or local build artifacts. See README for phase status and external setup.

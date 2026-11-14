@@ -23,18 +23,24 @@ have not yet been met.
 - All original package files remain byte-for-byte intact except `ja.ts`, which was
   extended with Japanese connection-error/retry copy.
 
-Full `npm run check` (including the Vitest suite and production build) has NOT
-been verified. The terminal could not resolve registry.npmjs.org, so installing
-the complete dependencies failed. Its installed Node 20 also needs upgrading to
-the Node 24 selected in `.nvmrc`. Cached tools were used only for the checks above.
-GitHub Actions results have not been confirmed. No lockfile has been generated;
-commit the resolved `package-lock.json` once installation succeeds, then use
-`npm ci` for reproducible installs.
+GitHub Actions run [43556110527](https://github.com/fadiyaha30/futari/actions/runs/43556110527)
+completed successfully on Node 24.22.2: installation, lint, full TypeScript, all
+14 Vitest tests, and the production build passed. The lint warning from the initial
+PostCSS config has since been fixed.
+
+Recovered the generated lockfile from artifact 14097788370 and verified its ZIP
+SHA-256 against GitHub's artifact digest. Direct dependencies are pinned to those
+resolved versions, and CI now uses `npm ci`. A fresh CI run must validate this
+reproducible-install change.
+
+Local dependency installation remains blocked by DNS resolution to npm; local
+Node 24 installation has not yet been verified. Supabase provisioning, database
+migration, live sign-in, and Vercel deployment are still pending.
 
 ## Finish Phase 1
 
-1. Install Node 24 and run `npm install`; commit the generated lockfile.
-2. Run `npm run check` and resolve any failures in the complete toolchain.
+1. Install Node 24 and run `npm ci` locally when npm network access is restored.
+2. Confirm the new lockfile-based CI run passes; run `npm run check` locally.
 3. Create Supabase in Tokyo, enable anonymous sign-in, disable public Realtime
    channels, and apply `supabase/migrations/0001_init.sql`.
 4. Add the public project URL/key to `.env.local` and verify a new anonymous user
