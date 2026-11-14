@@ -824,7 +824,7 @@ export const G1Payload = z
       .length(3),
     correctIndex: z.number().int().min(0).max(2),
   })
-  .refine((p) => p.options[p.correctIndex].text === p.sentence, {
+  .refine((p) => p.options[p.correctIndex]?.text === p.sentence, {
     message: "The correct option must match the spoken sentence exactly",
   })
   .refine(
@@ -1109,7 +1109,7 @@ export function gradeG3(data: G3Payload, selected: number[]): Outcome[] {
  */
 export function applyGuestAction(s: HostState, a: GuestAction): HostState | null {
   if (a.type === "g1.submit" && s.stage === "g1.choose" && a.round === s.round) {
-    if (a.choice >= s.data.options.length) return null;
+    if (!Number.isInteger(a.choice) || a.choice < 0 || a.choice >= s.data.options.length) return null;
     const review: ReviewItem[] =
       a.choice === s.data.correctIndex
         ? []
