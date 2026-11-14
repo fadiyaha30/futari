@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-paper: #fbf9f5;
+  --color-ink: #24221f;
+  --color-sensei: #22395f;
+  --color-seito: #a84e24;
+  --font-sans: var(--font-inter), var(--font-japanese), sans-serif;
+}
+
+:root { color-scheme: light; background: #fbf9f5; color: #24221f; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: var(--font-inter), var(--font-japanese), sans-serif; font-weight: 500; }
+button { font: inherit; font-weight: 700; min-height: 58px; border: 0; border-radius: 18px; }
+button:focus-visible { outline: 3px solid #22395f; outline-offset: 4px; }
+button:disabled { background: #e8e2d8; color: #5c564c; cursor: not-allowed; box-shadow: none; }
+h1, h2, h3, p { margin: 0; }
+h2, h3 { font-family: var(--font-japanese), sans-serif; font-weight: 700; }
+.home { max-width: 430px; min-height: 100svh; margin: auto; padding: 40px 20px max(32px, env(safe-area-inset-bottom)); }
+.home-heading { text-align: center; margin-bottom: 36px; }
+.bubble-mark { position: relative; width: 142px; height: 84px; margin: 0 auto 12px; }
+.bubble { position: absolute; display: grid; place-items: center; width: 86px; height: 58px; border-radius: 22px; font-size: 17px; font-weight: 700; color: white; }
+.bubble::after { content: ""; position: absolute; bottom: -8px; left: 22px; width: 18px; height: 18px; background: inherit; border-radius: 0 0 4px 0; transform: skewY(-35deg); }
+.sensei-bubble { left: 0; top: 0; background: #22395f; }
+.seito-bubble { right: 0; top: 20px; background: #a84e24; box-shadow: 0 0 0 5px #fbf9f5; }
+.home-heading h1 { font-size: 40px; font-weight: 800; letter-spacing: -1.5px; }
+.home-heading p { margin-top: 8px; font-size: 17px; }
+.home h2 { margin-bottom: 16px; font-size: 18px; }
+.roles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.role-card { display: flex; flex-direction: column; padding: 18px 12px 12px; border-radius: 22px; background: white; box-shadow: 0 4px 18px #24221f0a; }
+.role-avatar { display: grid; place-items: center; width: 58px; height: 58px; margin-bottom: 14px; border-radius: 50%; font-size: 16px; font-weight: 700; }
+.sensei-card .role-avatar { background: #e3e9f3; color: #22395f; }
+.seito-card .role-avatar { background: #f6e5d8; color: #8a3b17; }
+.role-card h3 { font-size: 21px; }
+.role-card p { flex: 1; margin: 10px 0 20px; color: #575146; font-size: 13px; line-height: 1.8; }
+.role-card button { width: 100%; padding: 10px 6px; font-size: 14px; }
+.games { margin-top: 32px; }
+.games ol { list-style: none; margin: 0; padding: 0; }
+.games li { display: grid; grid-template-columns: 38px 1fr; gap: 3px 12px; align-items: center; padding: 15px 0; border-top: 1px solid #e8e2d7; }
+.game-badge { grid-row: span 2; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 13px; font-weight: 700; font-size: 14px; }
+.game-1 { background: #f6d98f; }
+.game-2 { background: #bfd9c6; }
+.game-3 { background: #f1c2b5; }
+.games h3 { font-size: 15px; }
+.skill-tag { color: #575146; font-size: 12px; }
+.session-error { max-width: 430px; padding: 16px 20px; margin: auto; background: #fbe7e3; color: #8a2c1e; }
+.session-error button { margin-top: 8px; padding: 8px 16px; background: white; color: #24221f; }
+@media (max-width: 350px) { .home { padding-inline: 14px; } .roles { gap: 8px; } .role-card { padding-inline: 10px; } }
