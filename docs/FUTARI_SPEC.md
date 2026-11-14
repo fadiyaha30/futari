@@ -83,7 +83,7 @@ Use the latest stable version of each package at project start.
 | Layer | Choice | Notes |
 |---|---|---|
 | Framework | Next.js (App Router), React, TypeScript in strict mode | Server route handlers hold secrets. |
-| Styling | Tailwind CSS; fonts via `next/font/google`: Inter and Zen Maru Gothic | No component library required. |
+| Styling | Tailwind CSS; bundled fonts via `next/font/local`: Inter and Zen Maru Gothic | No component library required. |
 | Hosting | Vercel | Serverless functions can't hold WebSockets; realtime goes through Supabase. |
 | Realtime | Supabase Realtime: private Broadcast channel per room, plus Presence | Topic `room:<roomId>`. |
 | Database | Supabase Postgres with row-level security | Migration in Appendix A.1. |

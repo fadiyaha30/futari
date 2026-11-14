@@ -33,10 +33,17 @@ Dependencies are pinned and CI uses `npm ci`. The subsequent run
 [43560084827](https://github.com/fadiyaha30/futari/actions/runs/43560084827)
 passed installation, lint, type checking, all 14 tests, and the production build.
 PR #1 is merged. The offline dependency-cache workflow also passed in run
-43560084858; its artifact has not yet been downloaded locally.
+43560084858; its artifact was downloaded locally and its SHA-256 verified against GitHub
+(`69a32ace2356ae3c9df925368130554d9a87aba2a5cd221cccdc9ece44b8997b`).
 
-Node 24.22.2 is installed locally under nvm. Local dependency installation remains
-blocked by DNS resolution to registry.npmjs.org; local full checks have not run.
+Node 24.22.2 is installed locally under nvm. Offline `npm ci` succeeded using
+that verified cache. Local lint, full TypeScript and all 14 tests passed.
+The initial build could not fetch Google Fonts. The same unmodified fonts and
+OFL licenses are now bundled via `next/font/local`. A subsequent Webpack
+production build passed (`npm run build -- --webpack`). Turbopack's internal
+worker port and the development server's port are blocked by this execution
+sandbox (`EPERM`); the owner must start the local server in Terminal so the
+local browser check can finish. Standard CI continues to use Turbopack.
 
 The Vercel foundation is deployed at https://futari-red-one.vercel.app.
 Both public Supabase environment variables are saved in Vercel and in the ignored
@@ -55,8 +62,9 @@ sign-ins). Public Realtime access was disabled and the dashboard confirmed
 
 ## Finish Phase 1
 
-1. Download the prepared dependency-cache artifact or restore npm network access,
-   install locally, and run `npm run check` and the local app.
+1. Start the development server outside the execution sandbox with
+   `nvm use && npm run dev -- --webpack`, then verify http://localhost:3000.
+2. Confirm the bundled-font change passes standard GitHub CI and deployment.
 
 Continue to Phase 2 only after these checks pass. The original downloaded PDFs and
 ZIP are unchanged in Downloads; repository docs come from the ZIP's Markdown spec.

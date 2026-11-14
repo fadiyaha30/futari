@@ -1,13 +1,17 @@
 import type { Metadata } from "next";
-import { Inter, Zen_Maru_Gothic } from "next/font/google";
+import localFont from "next/font/local";
 import { AnonymousSession } from "@/components/anonymous-session";
 import { ja } from "@/lib/copy/ja";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
-const japanese = Zen_Maru_Gothic({
-  subsets: ["latin"],
-  weight: ["500", "700", "900"],
+const inter = localFont({ src: "./fonts/Inter.ttf", weight: "100 900", variable: "--font-inter", display: "swap" });
+const japanese = localFont({
+  src: [
+    { path: "./fonts/ZenMaruGothic-Medium.ttf", weight: "500" },
+    { path: "./fonts/ZenMaruGothic-Bold.ttf", weight: "700" },
+    { path: "./fonts/ZenMaruGothic-Black.ttf", weight: "900" },
+  ],
+  preload: false,
   variable: "--font-japanese",
   display: "swap",
 });

@@ -14,9 +14,8 @@ anonymous sign-in when configured, and game-engine unit tests.
 
 Room buttons are intentionally disabled until Phase 2. Room pages, realtime
 transport, playable screens, content scripts, and admin review are not implemented
-yet. Supabase project creation, migration execution, and live anonymous sign-in
-verification remain necessary to finish Phase 1. The foundation is deployed to
-Vercel; it still needs the public Supabase environment settings and a redeploy.
+yet. The Supabase project, migration, deployed anonymous sign-in and private-only
+Realtime configuration have been verified. See `docs/SETUP_STATUS.md` for evidence.
 
 ## Local development
 
@@ -65,7 +64,8 @@ Runs ESLint, Next.js route-type generation and strict TypeScript, Vitest, and a
 production build. Tests cover unrevealed learner views, grading, stale/duplicate
 submissions, invalid message shapes, content validation, and review recap.
 GitHub Actions runs the same checks on main and pull requests without secrets.
-Google fonts are downloaded at build time by `next/font/google`.
+The same Google Fonts families are bundled with their OFL licenses and loaded
+through `next/font/local`, so builds do not require access to Google Fonts.
 
 ## Deployment
 
