@@ -8,8 +8,8 @@ Supabase interfaces, not the live project.
 
 Use two independent phone sessions after completing the room acceptance checks.
 
-1. Teacher creates a room; learner joins. Select Game 1 and start. Games 2/3
-   remain disabled until their own implementation phase.
+1. Teacher creates a room; learner joins. Select Game 1 and start. Games 2/3 have their own checks in
+   `docs/PHASE4_TESTING.md`.
 2. Teacher sees the read-aloud sentence, waiting status and disabled Next round.
    Learner sees only three unhighlighted options. No option is selected initially.
 3. In learner network traffic, confirm there are no requests to `rounds`,
@@ -24,8 +24,9 @@ Use two independent phone sessions after completing the room acceptance checks.
 6. Reload each phone before submission and after the result. Both restore the
    committed round/result. An unsent local choice resets on reload; it is never
    treated as a submitted answer. Reloading a submitted answer remains locked.
-7. With only the sample seeded, Next round reaches the no-more-rounds message.
-   Returning to the picker must retain played IDs and review history.
+7. With only the sample seeded, Next round repeats it with an increased round
+   number. Finish again: expect two result rows with different view sequences.
+   Returning to the picker must retain ordered play history and review history.
 8. End session from the teacher menu. Both show closed, including after reload.
    Opening/closing the menu alone must not change the learner view.
 9. Use two teacher tabs to attempt a stale write: it must fail instead of

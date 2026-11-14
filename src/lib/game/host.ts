@@ -7,14 +7,14 @@ import type { GuestAction, GuestView, Outcome, Recap, ReviewItem } from "./proto
  * toGuestView() is the ONLY way data reaches Seito.
  */
 
-type GameNo = 1 | 2 | 3;
+export type GameNo = 1 | 2 | 3;
 
 export type LogEntry = { game: GameNo; review: ReviewItem[] };
 
 /**
  * round:  1-based round number within the current game (0 in lobby)
  * log:    finished rounds, for the end-of-session recap
- * played: round ids already used this session, so they aren't repeated
+ * played: ordered round history; repeated IDs mark later continuous-play cycles
  */
 type Base = { round: number; log: LogEntry[]; played: string[] };
 
@@ -115,7 +115,8 @@ export function applyGuestAction(s: HostState, a: GuestAction): HostState | null
   }
 
   if (a.type === "g3.submit" && s.stage === "g3.choose" && a.round === s.round) {
-    const choices = [...new Set(a.choices)].filter((i) => i < s.data.choices.length);
+    const choices = [...new Set(a.choices)].filter((i) => Number.isInteger(i) && i >= 0 && i < s.data.choices.length);
+    if (!choices.length) return null;
     const outcomes = gradeG3(s.data, choices);
     const review: ReviewItem[] = s.data.choices.flatMap((c, i): ReviewItem[] =>
       outcomes[i] === "missed"

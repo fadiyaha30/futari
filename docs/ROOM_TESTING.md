@@ -21,5 +21,5 @@ same browser share an anonymous identity and cannot act as separate people.
 8. Confirm Seito's network never requests `room_snapshots` or `rounds`. All
    `view` broadcast payloads must be produced through `toGuestView()`.
 
-The game picker/start and playable rounds are not part of this transport slice.
+For playable rounds, also run `docs/GAME1_TESTING.md` and `docs/PHASE4_TESTING.md`.
 The disconnect presentation decision from spec section 16 is still pending.

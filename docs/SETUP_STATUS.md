@@ -1,14 +1,15 @@
 # Futari implementation status
 
-Updated 14 November 2026. Production: https://futari-benkyoukai-n3.vercel.app.
+Updated 15 November 2026. Production: https://futari-benkyoukai-n3.vercel.app.
 The previous `futari-red-one.vercel.app` address redirects to it.
 
 ## Phases
 
 Phase 1 setup is complete. Phase 2 room transport is merged and deployed.
-Its actual two-phone acceptance remains pending. Phase 3 Game 1 is implemented
-in draft PR #3, on `codex/game-1`; it is not merged or marked accepted yet.
-Games 2/3 and the content/admin tools remain later work.
+Its actual two-phone acceptance remains pending. Phase 3 Game 1 is merged in
+PR #3 and deployed. Phase 4 Games 2/3 and continuous play are implemented locally;
+CI, migration, seeding, and browser verification are being completed. Content/admin
+tools remain later work.
 
 ## Infrastructure
 
@@ -16,7 +17,7 @@ Games 2/3 and the content/admin tools remain later work.
   artifact SHA-256 matched GitHub's digest before installation.
 - Inter and Zen Maru Gothic are bundled with OFL licenses via `next/font/local`.
 - Supabase project `uaafzspxzuwpngdkxlsf`, Tokyo region, anonymous sign-in enabled.
-- Both migrations are applied. All six tables have RLS. Public Realtime access
+- Migrations 0001 and 0002 are applied; 0003 is pending verification and application. All six tables have RLS. Public Realtime access
   is off; receive/send membership policies were verified.
 - Both public environment values are in ignored `.env.local` and Vercel.
   Deployed anonymous sign-in and persistence after reload were verified.
@@ -33,8 +34,8 @@ Games 2/3 and the content/admin tools remain later work.
   across restarted round numbers.
 - Only the teacher fetches approved round payloads; learner never reads host
   snapshots. One shuffled, approved spec sample is seeded idempotently.
-- Learner selections lock on submission; the teacher advances. Played IDs
-  prevent repeats. Exhaustion offers picker/end actions.
+- Learner selections lock on submission; the teacher advances. Phase 4 replaces exhaustion with complete cycles through each approved bank.
+  Only an empty bank offers unavailable-content picker/end actions.
 
 ## Verified
 
@@ -62,5 +63,5 @@ Next.js metadata markup; no global suppression or extension-setting change was m
 Run `docs/ROOM_TESTING.md` and `docs/GAME1_TESTING.md` on actual phones, including
 Wi-Fi interruptions and manual learner wire-traffic inspection. The payload
 projection and database boundaries are covered by automated tests; manual wire
-inspection has not been claimed. Full recap presentation and Games 2/3 are later
-phases. See spec section 16 for unresolved content/disconnect decisions.
+inspection has not been claimed. Full recap presentation is a later phase. Phase 4 checks are tracked in
+`docs/PHASE4_TESTING.md`. See spec section 16 for unresolved content/disconnect decisions.

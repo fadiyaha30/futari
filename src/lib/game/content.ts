@@ -57,6 +57,14 @@ export const G2Payload = z.object({
     .length(3),
   /** Key "grammarId:vocabId", one example per combination. Shown to Sensei only. */
   examples: z.record(z.string(), z.string()),
+}).superRefine((p, context) => {
+  if (new Set(p.grammar.map((g) => g.id)).size !== 3 || new Set(p.vocab.map((v) => v.id)).size !== 3) {
+    context.addIssue({ code: "custom", message: "Game 2 candidate IDs must be distinct" });
+  }
+  const pairs = p.grammar.flatMap((g) => p.vocab.map((v) => `${g.id}:${v.id}`));
+  if (Object.keys(p.examples).length !== 9 || pairs.some((key) => !p.examples[key]?.trim())) {
+    context.addIssue({ code: "custom", message: "Game 2 requires all nine nonempty example combinations" });
+  }
 });
 
 // ── Game 3 · Hear it, pick all that fit ────────────────────────

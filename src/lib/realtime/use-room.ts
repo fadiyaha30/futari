@@ -5,16 +5,17 @@ import { z } from "zod";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/browser";
 import { ensureAnonymousSession } from "@/lib/supabase/session";
-import { toGuestView, type HostState } from "@/lib/game/host";
-import { committedHostReducer, HostSession, HostSnapshot, type Commit, type HostCommand } from "@/lib/game/session";
+import { toGuestView, type HostState, type GameNo } from "@/lib/game/host";
+import { committedHostReducer, gameOfState, HostSession, HostSnapshot, type Commit, type HostCommand } from "@/lib/game/session";
 import { CHANNEL, EVENT, GuestAction, GuestView, ViewMessage } from "@/lib/game/protocol";
 import { readRoom } from "@/lib/rooms/client";
-import { nextGame1Round } from "@/lib/rooms/rounds";
+import { nextApprovedRound } from "@/lib/rooms/rounds";
 import { hasPeer, initialLobby, isMember, type Role, type Room } from "@/lib/rooms/model";
 
 type Screen = { room: Room | null; view: GuestView | null; viewSeq: number; peer: boolean; ready: boolean; error: "unavailable" | "connection" | null; noMore: boolean };
 const empty: Screen = { room: null, view: null, viewSeq: -1, peer: false, ready: false, error: null, noMore: false };
 const SavedSession = z.object({ host_state: HostSnapshot.nullable(), seq: z.number().int().nonnegative(), guest_view: GuestView, status: z.enum(["open", "active", "closed"]) });
+type HostRequest = HostCommand | { type: "next"; game?: GameNo };
 
 export function useRoom(roomId: string, role: Role) {
   const [screen, setScreen] = useState<Screen>(empty);
@@ -26,7 +27,7 @@ export function useRoom(roomId: string, role: Role) {
   const pendingRound = useRef<number | null>(null);
   const locked = useRef(false);
   const commands = useRef<{
-    host: (command: HostCommand | "next") => Promise<void>;
+    host: (command: HostRequest) => Promise<void>;
     send: (action: GuestAction) => Promise<void>;
   } | null>(null);
 
@@ -133,10 +134,12 @@ export function useRoom(roomId: string, role: Role) {
       commands.current = {
         host: async (command) => {
           if (!controller || role !== "sensei" || disposed) return;
-          if (command === "next") {
+          if (command.type === "next") {
             await controller.enqueue(async (state) => {
-              if (disposed || (state.stage !== "lobby" && state.stage !== "g1.result")) return null;
-              const row = await nextGame1Round(state.played);
+              if (disposed || !["lobby", "g1.result", "g2.speak", "g3.result"].includes(state.stage)) return null;
+              const game = state.stage === "lobby" ? command.game : gameOfState(state);
+              if (!game) return null;
+              const row = await nextApprovedRound(game, state.played);
               if (disposed) return null;
               if (!row) { update({ noMore: true }); return null; }
               return { type: "round", row };
@@ -178,21 +181,25 @@ export function useRoom(roomId: string, role: Role) {
     };
   }, [roomId, role, attempt]);
 
-  async function host(command: HostCommand | "next") {
+  async function host(command: HostRequest) {
     if (!commands.current || locked.current || !screen.ready) return;
     locked.current = true;
     setWorking(true);
-    setWorkingAction(command === "next" ? "next" : command.type);
+    setWorkingAction(command.type);
     try { await commands.current.host(command); }
     catch { setScreen((previous) => ({ ...previous, error: "connection" })); }
     finally { locked.current = false; setWorking(false); setWorkingAction(null); }
   }
-  async function submit(choice: number) {
+  async function submit(choice: number | number[]) {
     const view = screen.view;
-    if (role !== "seito" || !screen.ready || !commands.current || view?.kind !== "g1.choose" || pendingRound.current === view.round) return;
+    if (role !== "seito" || !screen.ready || !commands.current || (view?.kind !== "g1.choose" && view?.kind !== "g3.choose") || pendingRound.current === view.round) return;
+    let action: GuestAction;
+    if (view.kind === "g1.choose" && typeof choice === "number") action = { type: "g1.submit", round: view.round, viewSeq: screen.viewSeq, choice };
+    else if (view.kind === "g3.choose" && Array.isArray(choice)) action = { type: "g3.submit", round: view.round, viewSeq: screen.viewSeq, choices: choice };
+    else return;
     pendingRound.current = view.round;
     setPending(true);
-    try { await commands.current.send({ type: "g1.submit", round: view.round, viewSeq: screen.viewSeq, choice }); }
+    try { await commands.current.send(action); }
     catch {
       pendingRound.current = null;
       setPending(false);
@@ -201,7 +208,11 @@ export function useRoom(roomId: string, role: Role) {
   }
   return {
     ...screen, hostState, working, workingAction, pending, submit,
-    next: () => host("next"), lobby: () => host({ type: "lobby" }),
+    next: () => host({ type: "next" }), start: (game: GameNo) => host({ type: "next", game }),
+    pickGrammar: (id: string) => host({ type: "g2.grammar", id }),
+    pickVocab: (id: string) => host({ type: "g2.vocab", id }),
+    sendPair: () => host({ type: "g2.send" }), tryAgain: () => host({ type: "g2.retry" }),
+    lobby: () => host({ type: "lobby" }),
     close: () => host({ type: "end" }), retry: () => setAttempt((value) => value + 1),
   };
 }

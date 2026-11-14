@@ -59,7 +59,7 @@ export const GuestView = z.discriminatedUnion("kind", [
   }),
 
   // Game 3: choices only; the question appears in the result
-  z.object({ kind: z.literal("g3.choose"), round: Round, choices: z.array(z.string()) }),
+  z.object({ kind: z.literal("g3.choose"), round: Round, choices: z.array(z.string()).min(3).max(6) }),
   z.object({
     kind: z.literal("g3.result"),
     round: Round,
@@ -67,7 +67,7 @@ export const GuestView = z.discriminatedUnion("kind", [
     promptEn: z.string(),
     items: z.array(
       z.object({ text: z.string(), reading: z.string(), meaning: z.string(), outcome: Outcome }),
-    ),
+    ).min(3).max(6),
   }),
 
   z.object({ kind: z.literal("ended"), recap: Recap }),
@@ -86,7 +86,7 @@ export const GuestAction = z.discriminatedUnion("type", [
     type: z.literal("g3.submit"),
     round: Round,
     viewSeq: z.number().int().nonnegative(),
-    choices: z.array(z.number().int().min(0)),
+    choices: z.array(z.number().int().min(0).max(5)).min(1).max(6),
   }),
 ]);
 
