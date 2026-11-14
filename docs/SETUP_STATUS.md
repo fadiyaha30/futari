@@ -7,9 +7,10 @@ The previous `futari-red-one.vercel.app` address redirects to it.
 
 Phase 1 setup is complete. Phase 2 room transport is merged and deployed.
 Its actual two-phone acceptance remains pending. Phase 3 Game 1 is merged in
-PR #3 and deployed. Phase 4 Games 2/3 and continuous play are implemented locally;
-CI, migration, seeding, and browser verification are being completed. Content/admin
-tools remain later work.
+PR #3 and deployed. Phase 4 Games 2/3 and continuous play are in draft
+[PR #4](https://github.com/fadiyaha30/futari/pull/4). Production migration/seeding
+and browser verification remain pending; Chrome windows are currently unavailable
+to computer control. Content/admin tools remain later work.
 
 ## Infrastructure
 
@@ -17,8 +18,8 @@ tools remain later work.
   artifact SHA-256 matched GitHub's digest before installation.
 - Inter and Zen Maru Gothic are bundled with OFL licenses via `next/font/local`.
 - Supabase project `uaafzspxzuwpngdkxlsf`, Tokyo region, anonymous sign-in enabled.
-- Migrations 0001 and 0002 are applied; 0003 is pending verification and application. All six tables have RLS. Public Realtime access
-  is off; receive/send membership policies were verified.
+- Migrations 0001 and 0002 are applied; 0003 passed isolated database CI but is
+  not yet applied to production. All six tables have RLS. Public Realtime access is off; receive/send membership policies were verified.
 - Both public environment values are in ignored `.env.local` and Vercel.
   Deployed anonymous sign-in and persistence after reload were verified.
 - Local server is started in the owner's Terminal. This execution sandbox
@@ -39,19 +40,25 @@ tools remain later work.
 
 ## Verified
 
-Local lint, strict TypeScript, 28 unit tests and Webpack production build passed.
+Phase 4 local lint, strict TypeScript, 42 unit tests and Webpack production build
+passed. The Vercel preview built successfully. Database CI in run
+[43649398606](https://github.com/fadiyaha30/futari/actions/runs/43649398606) passed
+all migrations, seed ID reuse/idempotence, repeated-content results, transaction
+rollback, retry deduplication and RLS checks. The app CI job also passed lint, types, all tests and the standard Turbopack build.
+
+Prior Phase 3 verification:
 GitHub run [43607116486](https://github.com/fadiyaha30/futari/actions/runs/43607116486)
 passed both app and isolated PostgreSQL jobs; the Vercel preview built successfully.
 The database job verifies transaction rollback, idempotence, result uniqueness,
 room membership, and learner/anonymous-role restrictions.
 
-Browser checks with separate normal/Incognito identities verified:
+Phase 3 browser checks with separate normal/Incognito identities verified:
 
 - Create/join, wrong PIN with retained digits, leading-zero PIN.
 - Own-room and third-independent-profile rejection.
 - Both Game 1 grading outcomes, highlighted text, glosses and locked results.
 - Reopening restores the saved choose/result screens; submitted answers stay locked.
-- Teacher-only advancement, no-more-rounds without repeats, and session closing.
+- Teacher-only advancement, the old Phase 3 exhaustion behavior, and session closing.
 - A live read-only query confirmed the first Game 1 session had matching ended
   stages, sequence 4 and exactly one result row.
 
