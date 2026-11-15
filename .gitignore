@@ -9,3 +9,6 @@ coverage/
 next-env.d.ts
 .DS_Store
 *.log
+
+# Owner content and generated import artifacts stay local.
+.local/

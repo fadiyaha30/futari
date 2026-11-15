@@ -59,3 +59,20 @@ jobs:
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/seeds.sql
       - name: Check atomic saves, retries, permissions and room membership
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/sessions.sql
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install importer dependencies
+        run: npm ci
+      - name: Verify generated import SQL, literal safety and idempotence
+        run: |
+          node --import tsx scripts/tests/import-fixture.ts
+          psql -v ON_ERROR_STOP=1 -f supabase/tests/import-setup.sql
+          if psql -v ON_ERROR_STOP=1 -f /tmp/futari-import-test.sql; then
+            exit 1
+          fi
+          psql -v ON_ERROR_STOP=1 -f supabase/tests/import-rollback.sql
+          psql -v ON_ERROR_STOP=1 -f /tmp/futari-import-test.sql
+          psql -v ON_ERROR_STOP=1 -f /tmp/futari-import-test.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/tests/import-check.sql

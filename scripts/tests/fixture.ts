@@ -1,0 +1,2 @@
+/** Entirely synthetic data; never import an owner's files in CI. */
+export const syntheticInput = () => ({ format_version: 1, vocab: [{ word: "試験用語", reading: "しけんようご", meaning_en: "synthetic owner's gloss", part_of_speech: null, jlpt_level: 3, source_refs: [{ entry: 1, page: 2 }] }], grammar: [{ pattern: "〜テスト用①", meaning_en: "synthetic sense one", formation: "N + テスト用", jlpt_level: 3, source_refs: [{ entry: 1, page: 3 }] }] });

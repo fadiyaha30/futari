@@ -7,11 +7,11 @@ The previous `futari-red-one.vercel.app` address redirects to it.
 
 Phase 1 setup is complete. Phase 2 room transport is merged and deployed.
 Its actual two-phone acceptance remains pending. Phase 3 Game 1 is merged in
-PR #3 and deployed. Phase 4 Games 2/3 and continuous play are in draft
-[PR #4](https://github.com/fadiyaha30/futari/pull/4). Migration 0003 and the public Phase 4 sample seed are applied to production.
+PR #3 and deployed. Phase 4 Games 2/3 and continuous play are merged in
+[PR #4](https://github.com/fadiyaha30/futari/pull/4) and deployed. Migration 0003 and the public Phase 4 sample seed are applied to production.
 Both public Supabase variables now target Production and Preview. The preview
 was redeployed after updating its settings. Desktop game checks passed; actual
-two-phone acceptance and manual wire inspection remain pending. Content/admin tools remain later work.
+two-phone acceptance and manual wire inspection remain pending. Phase 5 content cleanup and the offline importer are in progress; generation/admin remain later work.
 
 ## Infrastructure
 
@@ -98,3 +98,24 @@ Wi-Fi interruptions and manual learner wire-traffic inspection. The payload
 projection and database boundaries are covered by automated tests; manual wire
 inspection has not been claimed. Full recap presentation is a later phase. Phase 4 checks are tracked in
 `docs/PHASE4_TESTING.md`. See spec section 16 for unresolved content/disconnect decisions.
+
+## Phase 5 import preparation
+
+Owner PDFs were staged locally: 2,160 vocabulary entries and 110 grammar points.
+Local cleanup split clear alternatives, normalized optional suru notation to base
+forms and preserved all distinct duplicate glosses. Three ambiguous reading/gloss
+variants are held locally. All 110 formation diagrams were inspected and transcribed;
+330 Japanese/English example pairs were extracted separately as local reference
+material. Editorial corrections and provenance are recorded in private reports.
+
+The dry run validated 2,194 unique vocabulary keys and 110 grammar keys. The
+importer is in draft PR #5. Local lint/types/build and 47 tests passed; both jobs
+in GitHub run [43674675493](https://github.com/fadiyaha30/futari/actions/runs/43674675493)
+passed, including generated-SQL rollback, literal safety and repeat-import checks.
+The live import completed. An independent count/key-coverage query confirmed
+2,197 vocab rows and 112 grammar rows (including existing samples), both complete
+natural-key checksums matched, all six public tables retain RLS, and the approved
+bank remains at three sample rounds. Baseline counts were 3 vocab, 3 grammar,
+3 rounds. Existing source annotations/UUIDs are preserved by the tested upsert.
+The PDFs, private JSON, example references and generated SQL are outside Git.
+No OpenAI calls or question generation have occurred.
