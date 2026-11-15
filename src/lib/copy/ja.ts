@@ -39,6 +39,7 @@ export const ja = {
     title: "futari",
     tagline: "ふたりで楽しく、JLPT N3！",
     greeting: "高橋先生、よろしくお願いします！",
+    downloadGuide: "ユーザーガイドをダウンロード（PDF）",
     question: "あなたはどちら?",
     senseiDescription: "読み上げて、フィードバックする人",
     seitoDescription: "聞いて、答えて、話す人",

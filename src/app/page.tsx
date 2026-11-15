@@ -31,6 +31,12 @@ export default function Home() {
           ))}
         </ol>
       </section>
+
+      <footer className="home-footer">
+        <a href="/futari-user-guide.pdf" download="Futari-ユーザーガイド.pdf">
+          {ja.home.downloadGuide}
+        </a>
+      </footer>
     </main>
   );
 }
