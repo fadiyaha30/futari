@@ -1,5 +1,6 @@
 import { ja } from "@/lib/copy/ja";
 import { HomeRoles } from "@/components/home-roles";
+import Link from "next/link";
 
 export default function Home() {
   return (
@@ -33,9 +34,7 @@ export default function Home() {
       </section>
 
       <footer className="home-footer">
-        <a href="/futari-user-guide.pdf" download="Futari-ユーザーガイド.pdf">
-          {ja.home.downloadGuide}
-        </a>
+        <Link href="/guide">{ja.home.viewGuide}</Link>
       </footer>
     </main>
   );

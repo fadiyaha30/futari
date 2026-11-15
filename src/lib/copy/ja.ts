@@ -39,7 +39,7 @@ export const ja = {
     title: "futari",
     tagline: "ふたりで楽しく、JLPT N3！",
     greeting: "高橋先生、よろしくお願いします！",
-    downloadGuide: "ユーザーガイドをダウンロード（PDF）",
+    viewGuide: "ユーザーガイドを見る",
     question: "あなたはどちら?",
     senseiDescription: "読み上げて、フィードバックする人",
     seitoDescription: "聞いて、答えて、話す人",
@@ -47,6 +47,13 @@ export const ja = {
     joinRoom: "ルームに参加",
     canDo: "できること",
     gameSkills: { 1: "漢字", 2: "文法・語彙", 3: "聴解・語彙" },
+  },
+
+  guide: {
+    title: "ユーザーガイド",
+    backHome: "ホームに戻る",
+    openPdf: "PDFを直接開く",
+    viewerHint: "表示されない場合は、PDFを直接開いてください。",
   },
 
   room: {
