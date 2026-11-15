@@ -37,7 +37,7 @@ export const ja = {
 
   home: {
     title: "futari",
-    tagline: "ふたりで楽しく、JLPT N3！",
+    tagline: "JLPT N3に向けて、ふたりで楽しく勉強しよう！",
     greeting: "高橋先生、よろしくお願いします！",
     viewGuide: "ユーザーガイドを見る",
     question: "あなたはどちら?",
