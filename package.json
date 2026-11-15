@@ -14,7 +14,8 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "check": "npm run lint && npm run typecheck && npm test && npm run build"
+    "check": "npm run lint && npm run typecheck && npm test && npm run build",
+    "content:import": "node --import tsx scripts/import-lists.ts"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",

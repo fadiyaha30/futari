@@ -14,11 +14,11 @@ the Supabase migration and private-only Realtime have been verified.
 Phases 2 and 3 are merged and deployed: private rooms, persisted teacher state,
 Game 1, and atomic session saves. Actual two-phone acceptance remains pending.
 
-Phase 4 implements Games 2 and 3 and continuous play from saved approved content.
+Phase 4 is merged and deployed: Games 2 and 3 and continuous saved-content play.
 It adds migration `0003_continuous_play.sql` and sample content in
 `supabase/seed_phase4.sql`. See `docs/PHASE4_TESTING.md` for checks and
-`docs/SETUP_STATUS.md` for current verification. Content import/generation,
-admin review, and full session recap presentation are later phases.
+`docs/SETUP_STATUS.md` for current verification. Phase 5 starts with the offline content importer; see `docs/CONTENT_IMPORT.md`.
+Question generation, admin review, and full session recap presentation remain later work.
 
 ## Local development
 
@@ -90,8 +90,7 @@ The teacher holds full state; `toGuestView()` is the only projection sent to the
 learner. The learner must never query round payloads. Study sessions make no OpenAI
 calls and have no timers, scores, recording, or automatic speech assessment.
 
-Before later implementation, resolve section 16 with the owner: list format,
-disconnect presentation, distractor-reading checks, and
+Before later implementation, resolve section 16 with the owner: disconnect presentation, distractor-reading checks, and
 admin protection. Continuous selection is specified in section 7.4. The Phase 4 fixture supplies
 UUIDs and all nine grammar/vocabulary example combinations.
 

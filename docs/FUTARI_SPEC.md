@@ -332,6 +332,13 @@ The session UI never calls the OpenAI API (rule R4).
 | 4 Review | Insert as `draft`. The owner approves, edits or rejects on `/admin/rounds`. | admin route |
 | 5 Play | The host loads random `approved` rounds (section 7.4). | Sensei's phone |
 
+The owner supplied both lists as PDFs. Clean them locally into versioned JSON
+(`docs/CONTENT_IMPORT.md`) with source entry/page references. Import validation is
+offline by default; optional transaction SQL upserts content while preserving
+existing IDs/annotations and merging distinct gloss lines. It never creates
+playable rounds. Uncertain reading/sense mappings remain in a local review file.
+PDFs, cleaned lists, examples, reports and generated SQL must not enter Git.
+
 Generation guidance for prompts: natural N3-level sentences that use the target item; Game 1 distractors that are real words, plausible in shape but clearly wrong by sound and context; short English glosses; Game 3 categories harder than the 犬・猫・卵 sample, built from the supplied vocabulary; Game 2 examples that use both items naturally.
 
 ---
@@ -524,10 +531,9 @@ Game 3:
 
 Ask before implementing these:
 
-1. **List format.** In what format will the N3 vocabulary and grammar lists arrive (CSV, JSON, spreadsheet), and with which columns?
-2. **Disconnect screens.** The connection-status behaviour in 6.6 is not yet mocked up. Is a status line enough?
-3. **Reading check.** JMdict lookup or a morphological analyser such as kuromoji for verifying distractor readings?
-4. **Admin protection.** Is an `ADMIN_SECRET` basic-auth check sufficient?
+1. **Disconnect screens.** The connection-status behaviour in 6.6 is not yet mocked up. Is a status line enough?
+2. **Reading check.** JMdict lookup or a morphological analyser such as kuromoji for verifying distractor readings?
+3. **Admin protection.** Is an `ADMIN_SECRET` basic-auth check sufficient?
 
 ---
 
