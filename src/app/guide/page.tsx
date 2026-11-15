@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { ja } from "@/lib/copy/ja";
 
 export default function Guide() {
@@ -8,15 +9,21 @@ export default function Guide() {
         <Link href="/">{ja.guide.backHome}</Link>
         <h1>{ja.guide.title}</h1>
       </header>
-      <iframe
-        className="guide-viewer"
-        src="/futari-user-guide.pdf"
-        title={ja.guide.title}
-      />
-      <footer className="guide-footer">
-        <p>{ja.guide.viewerHint}</p>
-        <a href="/futari-user-guide.pdf">{ja.guide.openPdf}</a>
-      </footer>
+      <div className="guide-pages">
+        {[1, 2, 3].map((page) => (
+          <Image
+            key={page}
+            className="guide-page-image"
+            src={`/guide/page-${page}.jpg`}
+            alt={ja.guide.pageAlt(page)}
+            width={1600}
+            height={2263}
+            sizes="(max-width: 1100px) calc(100vw - 32px), 1068px"
+            priority={page === 1}
+            unoptimized
+          />
+        ))}
+      </div>
     </main>
   );
 }

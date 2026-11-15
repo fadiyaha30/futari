@@ -52,8 +52,7 @@ export const ja = {
   guide: {
     title: "ユーザーガイド",
     backHome: "ホームに戻る",
-    openPdf: "PDFを直接開く",
-    viewerHint: "表示されない場合は、PDFを直接開いてください。",
+    pageAlt: (page: number) => `ユーザーガイド ${page}ページ目`,
   },
 
   room: {
