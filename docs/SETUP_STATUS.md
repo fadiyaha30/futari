@@ -8,9 +8,10 @@ The previous `futari-red-one.vercel.app` address redirects to it.
 Phase 1 setup is complete. Phase 2 room transport is merged and deployed.
 Its actual two-phone acceptance remains pending. Phase 3 Game 1 is merged in
 PR #3 and deployed. Phase 4 Games 2/3 and continuous play are in draft
-[PR #4](https://github.com/fadiyaha30/futari/pull/4). Production migration/seeding
-and browser verification remain pending; Chrome windows are currently unavailable
-to computer control. Content/admin tools remain later work.
+[PR #4](https://github.com/fadiyaha30/futari/pull/4). Migration 0003 and the public Phase 4 sample seed are applied to production.
+Both public Supabase variables now target Production and Preview. The preview
+was redeployed after updating its settings. Desktop game checks passed; actual
+two-phone acceptance and manual wire inspection remain pending. Content/admin tools remain later work.
 
 ## Infrastructure
 
@@ -18,8 +19,8 @@ to computer control. Content/admin tools remain later work.
   artifact SHA-256 matched GitHub's digest before installation.
 - Inter and Zen Maru Gothic are bundled with OFL licenses via `next/font/local`.
 - Supabase project `uaafzspxzuwpngdkxlsf`, Tokyo region, anonymous sign-in enabled.
-- Migrations 0001 and 0002 are applied; 0003 passed isolated database CI but is
-  not yet applied to production. All six tables have RLS. Public Realtime access is off; receive/send membership policies were verified.
+- All three migrations are applied. Migration 0003 completed successfully and
+  its new result sequence column was confirmed in the live database. All six tables have RLS. Public Realtime access is off; receive/send membership policies were verified.
 - Both public environment values are in ignored `.env.local` and Vercel.
   Deployed anonymous sign-in and persistence after reload were verified.
 - Local server is started in the owner's Terminal. This execution sandbox
@@ -41,10 +42,35 @@ to computer control. Content/admin tools remain later work.
 ## Verified
 
 Phase 4 local lint, strict TypeScript, 42 unit tests and Webpack production build
-passed. The Vercel preview built successfully. Database CI in run
-[43649398606](https://github.com/fadiyaha30/futari/actions/runs/43649398606) passed
+passed. The Vercel preview built successfully. Both CI jobs on commit c3437ea in run
+[43649529052](https://github.com/fadiyaha30/futari/actions/runs/43649529052) passed
 all migrations, seed ID reuse/idempotence, repeated-content results, transaction
 rollback, retry deduplication and RLS checks. The app CI job also passed lint, types, all tests and the standard Turbopack build.
+
+Live Supabase SQL editor reported success for migration 0003 and the Phase 4
+sample seed. Preview room creation exposed missing Preview variable scope; both settings
+were corrected and Preview deployment 6xJgmTGKV4xte74ydxygjLdJv9m6 reached Ready.
+
+Phase 4 desktop checks used a teacher on the configured Vercel preview and an
+independent learner identity on localhost, connected to the same Supabase room:
+
+- All three picker options enabled; Game 2 selection toggle/send gates and reload
+  persistence; learner waiting view hides candidates.
+- Selected speaking pair, teacher-only example, attempt-2 retry cue, same pair
+  restored after learner reload.
+- Game 2 repeated the single saved sample through rounds 2 and 3, resetting picks.
+- Game 3 empty-submit gate, multiple selections, all four outcome rows, prompt/
+  English revealed after submit, locked result restored after reload.
+- Repeated Game 3 sample produced all-correct feedback on both roles.
+- Teacher ended the disposable room; learner showed the closed state.
+
+A live read-only query for test room `f1ec4ea3-6000-4f84-8b0c-5e47bb846f84`
+confirmed status closed, sequence 19, ended host/guest stages, two Game 2 results,
+two Game 3 results, four distinct occurrence sequences and two content IDs.
+Retries added no extra results; repeated content retained separate occurrences.
+Browser screenshots are local QA artifacts under `/private/tmp/futari-phase4-*`.
+No live speech quality, actual-phone layout, network interruption, or manual
+wire inspection has been claimed.
 
 Prior Phase 3 verification:
 GitHub run [43607116486](https://github.com/fadiyaha30/futari/actions/runs/43607116486)
