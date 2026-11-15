@@ -109,6 +109,13 @@ variants are held locally. All 110 formation diagrams were inspected and transcr
 material. Editorial corrections and provenance are recorded in private reports.
 
 The dry run validated 2,194 unique vocabulary keys and 110 grammar keys. The
-importer code and synthetic transaction tests are being checked before live import.
+importer is in draft PR #5. Local lint/types/build and 47 tests passed; both jobs
+in GitHub run [43674675493](https://github.com/fadiyaha30/futari/actions/runs/43674675493)
+passed, including generated-SQL rollback, literal safety and repeat-import checks.
+The live import completed. An independent count/key-coverage query confirmed
+2,197 vocab rows and 112 grammar rows (including existing samples), both complete
+natural-key checksums matched, all six public tables retain RLS, and the approved
+bank remains at three sample rounds. Baseline counts were 3 vocab, 3 grammar,
+3 rounds. Existing source annotations/UUIDs are preserved by the tested upsert.
 The PDFs, private JSON, example references and generated SQL are outside Git.
 No OpenAI calls or question generation have occurred.
