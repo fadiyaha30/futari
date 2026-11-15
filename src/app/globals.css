@@ -25,6 +25,7 @@ h2, h3 { font-family: var(--font-japanese), sans-serif; font-weight: 700; }
 .seito-bubble { right: 0; top: 20px; background: #a84e24; box-shadow: 0 0 0 5px #fbf9f5; }
 .home-heading h1 { font-size: 40px; font-weight: 800; letter-spacing: -1.5px; }
 .home-heading p { margin-top: 8px; font-size: 17px; }
+.home-heading .home-tagline { font-size: 14px; line-height: 1.7; }
 .home-footer { margin-top: 24px; text-align: center; }
 .home-footer a { display: inline-flex; align-items: center; min-height: 44px; color: #22395f; font-size: 14px; text-decoration: underline; text-underline-offset: 4px; }
 .home-footer a:focus-visible { outline: 3px solid #22395f; outline-offset: 4px; border-radius: 4px; }

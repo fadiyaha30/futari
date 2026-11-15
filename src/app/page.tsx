@@ -11,7 +11,7 @@ export default function Home() {
           <span className="bubble seito-bubble">{ja.role.seito}</span>
         </div>
         <h1>{ja.home.title}</h1>
-        <p>{ja.home.tagline}</p>
+        <p className="home-tagline">{ja.home.tagline}</p>
         <p>{ja.home.greeting}</p>
       </header>
 
