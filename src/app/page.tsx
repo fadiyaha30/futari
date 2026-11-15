@@ -9,8 +9,9 @@ export default function Home() {
           <span className="bubble sensei-bubble">{ja.role.sensei}</span>
           <span className="bubble seito-bubble">{ja.role.seito}</span>
         </div>
-        <h1>Futari</h1>
+        <h1>{ja.home.title}</h1>
         <p>{ja.home.tagline}</p>
+        <p>{ja.home.greeting}</p>
       </header>
 
       <section aria-labelledby="role-heading">
