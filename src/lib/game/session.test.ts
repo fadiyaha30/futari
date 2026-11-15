@@ -101,7 +101,7 @@ describe("durable host session", () => {
     expect(picker.round).toBe(0);
     expect(picker.played).toEqual([row.id]);
     expect(picker.log).toEqual(result.log);
-    expect(transitionHost(picker, { type: "round", row })).toBeNull();
+    expect(transitionHost(picker, { type: "round", row })).toMatchObject({ stage: "g1.choose", round: 1, played: [row.id, row.id] });
     const ended = transitionHost(result, { type: "end" })!;
     expect(toGuestView(ended)).toMatchObject({ kind: "ended", recap: { games: [{ game: 1, rounds: 1 }] } });
     expect(transitionHost(ended, answer)).toBeNull();

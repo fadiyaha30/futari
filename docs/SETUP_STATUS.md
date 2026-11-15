@@ -1,14 +1,17 @@
 # Futari implementation status
 
-Updated 14 November 2026. Production: https://futari-benkyoukai-n3.vercel.app.
+Updated 15 November 2026. Production: https://futari-benkyoukai-n3.vercel.app.
 The previous `futari-red-one.vercel.app` address redirects to it.
 
 ## Phases
 
 Phase 1 setup is complete. Phase 2 room transport is merged and deployed.
-Its actual two-phone acceptance remains pending. Phase 3 Game 1 is implemented
-in draft PR #3, on `codex/game-1`; it is not merged or marked accepted yet.
-Games 2/3 and the content/admin tools remain later work.
+Its actual two-phone acceptance remains pending. Phase 3 Game 1 is merged in
+PR #3 and deployed. Phase 4 Games 2/3 and continuous play are in draft
+[PR #4](https://github.com/fadiyaha30/futari/pull/4). Migration 0003 and the public Phase 4 sample seed are applied to production.
+Both public Supabase variables now target Production and Preview. The preview
+was redeployed after updating its settings. Desktop game checks passed; actual
+two-phone acceptance and manual wire inspection remain pending. Content/admin tools remain later work.
 
 ## Infrastructure
 
@@ -16,8 +19,8 @@ Games 2/3 and the content/admin tools remain later work.
   artifact SHA-256 matched GitHub's digest before installation.
 - Inter and Zen Maru Gothic are bundled with OFL licenses via `next/font/local`.
 - Supabase project `uaafzspxzuwpngdkxlsf`, Tokyo region, anonymous sign-in enabled.
-- Both migrations are applied. All six tables have RLS. Public Realtime access
-  is off; receive/send membership policies were verified.
+- All three migrations are applied. Migration 0003 completed successfully and
+  its new result sequence column was confirmed in the live database. All six tables have RLS. Public Realtime access is off; receive/send membership policies were verified.
 - Both public environment values are in ignored `.env.local` and Vercel.
   Deployed anonymous sign-in and persistence after reload were verified.
 - Local server is started in the owner's Terminal. This execution sandbox
@@ -33,24 +36,55 @@ Games 2/3 and the content/admin tools remain later work.
   across restarted round numbers.
 - Only the teacher fetches approved round payloads; learner never reads host
   snapshots. One shuffled, approved spec sample is seeded idempotently.
-- Learner selections lock on submission; the teacher advances. Played IDs
-  prevent repeats. Exhaustion offers picker/end actions.
+- Learner selections lock on submission; the teacher advances. Phase 4 replaces exhaustion with complete cycles through each approved bank.
+  Only an empty bank offers unavailable-content picker/end actions.
 
 ## Verified
 
-Local lint, strict TypeScript, 28 unit tests and Webpack production build passed.
+Phase 4 local lint, strict TypeScript, 42 unit tests and Webpack production build
+passed. The Vercel preview built successfully. Both CI jobs on commit c3437ea in run
+[43649529052](https://github.com/fadiyaha30/futari/actions/runs/43649529052) passed
+all migrations, seed ID reuse/idempotence, repeated-content results, transaction
+rollback, retry deduplication and RLS checks. The app CI job also passed lint, types, all tests and the standard Turbopack build.
+
+Live Supabase SQL editor reported success for migration 0003 and the Phase 4
+sample seed. Preview room creation exposed missing Preview variable scope; both settings
+were corrected and Preview deployment 6xJgmTGKV4xte74ydxygjLdJv9m6 reached Ready.
+
+Phase 4 desktop checks used a teacher on the configured Vercel preview and an
+independent learner identity on localhost, connected to the same Supabase room:
+
+- All three picker options enabled; Game 2 selection toggle/send gates and reload
+  persistence; learner waiting view hides candidates.
+- Selected speaking pair, teacher-only example, attempt-2 retry cue, same pair
+  restored after learner reload.
+- Game 2 repeated the single saved sample through rounds 2 and 3, resetting picks.
+- Game 3 empty-submit gate, multiple selections, all four outcome rows, prompt/
+  English revealed after submit, locked result restored after reload.
+- Repeated Game 3 sample produced all-correct feedback on both roles.
+- Teacher ended the disposable room; learner showed the closed state.
+
+A live read-only query for test room `f1ec4ea3-6000-4f84-8b0c-5e47bb846f84`
+confirmed status closed, sequence 19, ended host/guest stages, two Game 2 results,
+two Game 3 results, four distinct occurrence sequences and two content IDs.
+Retries added no extra results; repeated content retained separate occurrences.
+Browser screenshots are local QA artifacts under `/private/tmp/futari-phase4-*`.
+No live speech quality, actual-phone layout, network interruption, or manual
+wire inspection has been claimed.
+
+Prior Phase 3 verification:
 GitHub run [43607116486](https://github.com/fadiyaha30/futari/actions/runs/43607116486)
 passed both app and isolated PostgreSQL jobs; the Vercel preview built successfully.
 The database job verifies transaction rollback, idempotence, result uniqueness,
 room membership, and learner/anonymous-role restrictions.
 
-Browser checks with separate normal/Incognito identities verified:
+Phase 3 browser checks with separate normal/Incognito identities verified:
 
 - Create/join, wrong PIN with retained digits, leading-zero PIN.
 - Own-room and third-independent-profile rejection.
 - Both Game 1 grading outcomes, highlighted text, glosses and locked results.
 - Reopening restores the saved choose/result screens; submitted answers stay locked.
-- Teacher-only advancement, no-more-rounds without repeats, and session closing.
+- Teacher-only advancement, the old Phase 3 exhaustion behavior, and session closing.
 - A live read-only query confirmed the first Game 1 session had matching ended
   stages, sequence 4 and exactly one result row.
 
@@ -62,5 +96,5 @@ Next.js metadata markup; no global suppression or extension-setting change was m
 Run `docs/ROOM_TESTING.md` and `docs/GAME1_TESTING.md` on actual phones, including
 Wi-Fi interruptions and manual learner wire-traffic inspection. The payload
 projection and database boundaries are covered by automated tests; manual wire
-inspection has not been claimed. Full recap presentation and Games 2/3 are later
-phases. See spec section 16 for unresolved content/disconnect decisions.
+inspection has not been claimed. Full recap presentation is a later phase. Phase 4 checks are tracked in
+`docs/PHASE4_TESTING.md`. See spec section 16 for unresolved content/disconnect decisions.

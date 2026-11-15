@@ -136,7 +136,7 @@ Sensei's phone is the **host**: it holds HostState, loads rounds, grades answers
 3. Commit through `save_host_session`: atomically save `room_snapshots.host_state`,
    `rooms.guest_view`, and the incremented `rooms.view_seq`, checking the previous
    sequence under a row lock. When a round finishes, insert its `room_results`
-   row in the same transaction. The `(room_id, round_id)` result is unique.
+   row in the same transaction. Each finished occurrence is unique by `(room_id, view_seq)`, so repeating the same content can produce another result while an exact retry cannot.
 4. Broadcast event `view` with the committed `{ seq, view }` only after the save
    succeeds. A failed save must not reveal an uncommitted result.
 5. Exact retries after a lost response return the committed sequence without
@@ -281,13 +281,15 @@ Missed and mistake items are logged for review with `reason: "missed"` or `"mist
 
 ### 7.4 Round selection
 
-When a game starts or Next round is tapped, Sensei's client fetches one random `approved` round for that game whose id is not in `HostState.played`, then appends its id to `played`. If none are left, show "No more rounds for this game" with Change game and End session.
+The owner selected continuous play from the saved approved bank. When a game starts or Next round is tapped, Sensei fetches the current approved IDs for that game. `HostState.played` is ordered session history and may contain repeated IDs. Filter history to the current bank and reconstruct complete cycles: choose randomly among IDs not yet used in the current cycle, then begin another cycle when all IDs have been used. Other games' IDs do not affect the cycle; added and removed content is reconciled against the current bank.
+
+Prefer candidates outside the last `min(5, max(1, floor(bankSize / 3)), bankSize - 1)` plays of that game, falling back to unseen candidates when necessary. A one-round bank repeats on every Next. Only an empty approved bank shows the unavailable-content message with Change game and End session. Continuous play makes no OpenAI calls and does not change the existing 12-hour room expiry.
 
 ---
 
 ## 8. Database
 
-Migrations: Appendix A.1 plus `supabase/migrations/0002_atomic_sessions.sql` for atomic host saves and consistent host reads. Content is written with the service role (scripts, admin routes); the app reads through row-level security.
+Migrations: Appendix A.1, `supabase/migrations/0002_atomic_sessions.sql` for atomic host saves and consistent host reads, and `supabase/migrations/0003_continuous_play.sql` for result uniqueness per committed occurrence. Historical results keep a null occurrence sequence; no history is deleted. Content is written with the service role (scripts, admin routes); the app reads through row-level security.
 
 | Table | Holds | Read access |
 |---|---|---|
@@ -296,7 +298,7 @@ Migrations: Appendix A.1 plus `supabase/migrations/0002_atomic_sessions.sql` for
 | `rounds` | game, status (draft/approved/rejected), payload JSON, vocab_ids, grammar_ids | approved rows, only for a user currently hosting an open room |
 | `rooms` | pin, host_id, guest_id, status, guest_view, view_seq, expires_at (12 h) | the room's host and guest; only the host updates |
 | `room_snapshots` | host_state | host only |
-| `room_results` | one row per finished round | both members; host inserts |
+| `room_results` | one row per finished occurrence, identified by room and committed view sequence | both members; host inserts |
 
 | Function | Behaviour |
 |---|---|
@@ -524,15 +526,14 @@ Ask before implementing these:
 
 1. **List format.** In what format will the N3 vocabulary and grammar lists arrive (CSV, JSON, spreadsheet), and with which columns?
 2. **Disconnect screens.** The connection-status behaviour in 6.6 is not yet mocked up. Is a status line enough?
-3. **Round selection.** Random (current spec), least recently played, or weighted toward review items?
-4. **Reading check.** JMdict lookup or a morphological analyser such as kuromoji for verifying distractor readings?
-5. **Admin protection.** Is an `ADMIN_SECRET` basic-auth check sufficient?
+3. **Reading check.** JMdict lookup or a morphological analyser such as kuromoji for verifying distractor readings?
+4. **Admin protection.** Is an `ADMIN_SECRET` basic-auth check sufficient?
 
 ---
 
 ## Appendix A · Source files
 
-These files are drafts written for this project. The TypeScript type-checks in strict mode and its host logic has been run against the section 15 sample rounds; the SQL parses but has not yet been applied to a live Supabase project. Copy them to the paths shown.
+The TypeScript excerpts below mirror the implementation. Appendix A.1 is the original migration; apply subsequent migrations in order. See `docs/SETUP_STATUS.md` for deployment and acceptance status.
 
 ### A.1 `supabase/migrations/0001_init.sql`
 
@@ -856,6 +857,14 @@ export const G2Payload = z.object({
     .length(3),
   /** Key "grammarId:vocabId", one example per combination. Shown to Sensei only. */
   examples: z.record(z.string(), z.string()),
+}).superRefine((p, context) => {
+  if (new Set(p.grammar.map((g) => g.id)).size !== 3 || new Set(p.vocab.map((v) => v.id)).size !== 3) {
+    context.addIssue({ code: "custom", message: "Game 2 candidate IDs must be distinct" });
+  }
+  const pairs = p.grammar.flatMap((g) => p.vocab.map((v) => `${g.id}:${v.id}`));
+  if (Object.keys(p.examples).length !== 9 || pairs.some((key) => !p.examples[key]?.trim())) {
+    context.addIssue({ code: "custom", message: "Game 2 requires all nine nonempty example combinations" });
+  }
 });
 
 // ── Game 3 · Hear it, pick all that fit ────────────────────────
@@ -959,7 +968,7 @@ export const GuestView = z.discriminatedUnion("kind", [
   }),
 
   // Game 3: choices only; the question appears in the result
-  z.object({ kind: z.literal("g3.choose"), round: Round, choices: z.array(z.string()) }),
+  z.object({ kind: z.literal("g3.choose"), round: Round, choices: z.array(z.string()).min(3).max(6) }),
   z.object({
     kind: z.literal("g3.result"),
     round: Round,
@@ -967,7 +976,7 @@ export const GuestView = z.discriminatedUnion("kind", [
     promptEn: z.string(),
     items: z.array(
       z.object({ text: z.string(), reading: z.string(), meaning: z.string(), outcome: Outcome }),
-    ),
+    ).min(3).max(6),
   }),
 
   z.object({ kind: z.literal("ended"), recap: Recap }),
@@ -986,7 +995,7 @@ export const GuestAction = z.discriminatedUnion("type", [
     type: z.literal("g3.submit"),
     round: Round,
     viewSeq: z.number().int().nonnegative(),
-    choices: z.array(z.number().int().min(0)),
+    choices: z.array(z.number().int().min(0).max(5)).min(1).max(6),
   }),
 ]);
 
@@ -1010,14 +1019,14 @@ import type { GuestAction, GuestView, Outcome, Recap, ReviewItem } from "./proto
  * toGuestView() is the ONLY way data reaches Seito.
  */
 
-type GameNo = 1 | 2 | 3;
+export type GameNo = 1 | 2 | 3;
 
 export type LogEntry = { game: GameNo; review: ReviewItem[] };
 
 /**
  * round:  1-based round number within the current game (0 in lobby)
  * log:    finished rounds, for the end-of-session recap
- * played: round ids already used this session, so they aren't repeated
+ * played: ordered round history; repeated IDs mark later continuous-play cycles
  */
 type Base = { round: number; log: LogEntry[]; played: string[] };
 
@@ -1118,7 +1127,8 @@ export function applyGuestAction(s: HostState, a: GuestAction): HostState | null
   }
 
   if (a.type === "g3.submit" && s.stage === "g3.choose" && a.round === s.round) {
-    const choices = [...new Set(a.choices)].filter((i) => i < s.data.choices.length);
+    const choices = [...new Set(a.choices)].filter((i) => Number.isInteger(i) && i >= 0 && i < s.data.choices.length);
+    if (!choices.length) return null;
     const outcomes = gradeG3(s.data, choices);
     const review: ReviewItem[] = s.data.choices.flatMap((c, i): ReviewItem[] =>
       outcomes[i] === "missed"
@@ -1163,6 +1173,10 @@ export function buildRecap(log: LogEntry[]): Recap {
  * Study content (sentences, words, English meanings) comes from the database, not from this file.
  */
 export const ja = {
+  connection: {
+    failed: "接続できませんでした。もう一度お試しください。",
+    retry: "再接続",
+  },
   role: { sensei: "先生", seito: "生徒" },
 
   common: {
@@ -1202,6 +1216,11 @@ export const ja = {
   },
 
   room: {
+    creating: "ルームを作成中…",
+    joining: "参加しています…",
+    loading: "ルームを読み込んでいます…",
+    closing: "ルームを閉じています…",
+    unavailable: "このルームを開けません。PINを確認して、もう一度参加してください。",
     pinLabel: "ルームPIN",
     tellSeito: "この番号を生徒に伝えてください",
     pinHint: "声に出すか、画面を生徒に見せてください。",
@@ -1225,6 +1244,9 @@ export const ja = {
   },
 
   g1: {
+    loading: "問題を読み込んでいます…",
+    submitting: "送信中…",
+    awaitingResult: "回答を送信しました。結果を待っています…",
     senseiInstruction: "この文を自然に読み上げてください。生徒に頼まれたら、もう一度読んでください。",
     seitoChoosing: "生徒が選んでいます…",
     seitoInstruction: "先生の声を聞いて、聞こえた文を選んでください。",
@@ -1290,7 +1312,7 @@ export const ja = {
     endSession: "セッションを終了",
     endSessionDescription: "両方の画面でルームを閉じます。",
     backToRound: "問題に戻る",
-    noMoreRounds: "このゲームの問題はすべて終わりました",
+    noMoreRounds: "このゲームには、まだ使える問題がありません。",
     seitoDisconnected: "生徒の接続が切れました。再接続を待っています…",
     senseiDisconnected: "先生との接続が切れました。再接続しています…",
   },

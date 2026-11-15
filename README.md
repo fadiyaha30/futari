@@ -11,18 +11,14 @@ Foundation deployment: https://futari-benkyoukai-n3.vercel.app
 Phase 1 setup is complete: local rendering, Vercel deployment, anonymous sign-in,
 the Supabase migration and private-only Realtime have been verified.
 
-Phase 2 room transport is in progress. The home actions create a teacher room or
-open the four-digit learner PIN screen. Private Presence identifies the matching
-participant, the host persists its lobby snapshot, and the learner restores the
-saved public view on entry. Closing a room broadcasts a projected ended view and
-persists the closed state. Invalid PIN errors preserve the digits.
+Phases 2 and 3 are merged and deployed: private rooms, persisted teacher state,
+Game 1, and atomic session saves. Actual two-phone acceptance remains pending.
 
-Phase 3 adds the Game 1 picker, choose/result screens and atomic session saves.
-It requires migration `0002_atomic_sessions.sql` and the approved sample in
-`supabase/seed_game1.sql`; see `docs/GAME1_TESTING.md`. Games 2 and 3 remain disabled.
-Content scripts,
-admin review, and the full session menu/recap are later phases. Phase 2 still needs
-the real two-phone acceptance checks in `docs/ROOM_TESTING.md`.
+Phase 4 implements Games 2 and 3 and continuous play from saved approved content.
+It adds migration `0003_continuous_play.sql` and sample content in
+`supabase/seed_phase4.sql`. See `docs/PHASE4_TESTING.md` for checks and
+`docs/SETUP_STATUS.md` for current verification. Content import/generation,
+admin review, and full session recap presentation are later phases.
 
 ## Local development
 
@@ -48,7 +44,7 @@ verified by GitHub Actions.
 1. Create a project in the Tokyo region.
 2. Enable anonymous sign-ins under Authentication.
 3. Disable public Realtime channel access.
-4. Run `supabase/migrations/0001_init.sql` in the SQL editor, or link the project
+4. Run all files in `supabase/migrations/` in filename order in the SQL editor, or link the project
    using the Supabase CLI and run `supabase db push`.
 5. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in `.env.local`.
    A Supabase publishable key can be used in the second variable.
@@ -95,9 +91,9 @@ learner. The learner must never query round payloads. Study sessions make no Ope
 calls and have no timers, scores, recording, or automatic speech assessment.
 
 Before later implementation, resolve section 16 with the owner: list format,
-disconnect presentation, round-selection policy, distractor-reading checks, and
-admin protection. The Game 2 sample in the spec is illustrative: real fixtures
-need UUIDs and all nine example combinations.
+disconnect presentation, distractor-reading checks, and
+admin protection. Continuous selection is specified in section 7.4. The Phase 4 fixture supplies
+UUIDs and all nine grammar/vocabulary example combinations.
 
 ## Offline dependency bootstrap
 

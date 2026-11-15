@@ -143,7 +143,7 @@ export const ja = {
     endSession: "セッションを終了",
     endSessionDescription: "両方の画面でルームを閉じます。",
     backToRound: "問題に戻る",
-    noMoreRounds: "このゲームの問題はすべて終わりました",
+    noMoreRounds: "このゲームには、まだ使える問題がありません。",
     seitoDisconnected: "生徒の接続が切れました。再接続を待っています…",
     senseiDisconnected: "先生との接続が切れました。再接続しています…",
   },

@@ -1,27 +1,38 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { RoomShell } from "./room-shell";
 import { GameOneLearner, GameOneTeacher } from "./game-one";
+import { GameTwoLearner, GameTwoTeacher } from "./game-two";
+import { GameThreeLearner, GameThreeTeacher } from "./game-three";
 import { useRoom } from "@/lib/realtime/use-room";
 import { ja } from "@/lib/copy/ja";
 import type { Role } from "@/lib/rooms/model";
+import type { GameNo } from "@/lib/game/host";
 
 export function RoomLobby({ roomId, role }: { roomId: string; role: Role }) {
   const session = useRoom(roomId, role);
-  const [selected, setSelected] = useState(false);
+  const [selected, setSelected] = useState<GameNo | null>(null);
   const menu = useRef<HTMLDialogElement>(null);
   const ended = session.room?.status === "closed" || session.view?.kind === "ended";
   const view = session.view;
   const teacher = session.hostState;
-  const round = view?.kind === "g1.choose" || view?.kind === "g1.result" ? view.round : undefined;
-  const game = role === "sensei" && (teacher?.stage === "g1.choose" || teacher?.stage === "g1.result")
-    ? <GameOneTeacher state={teacher} busy={session.working} ready={session.ready} next={session.next} />
-    : role === "seito" && (view?.kind === "g1.choose" || view?.kind === "g1.result")
-      ? <GameOneLearner key={`${view.kind}:${view.round}`} view={view} ready={session.ready} pending={session.pending} submit={session.submit} /> : null;
+  const round = view && "round" in view ? view.round : undefined;
+  const gameNumber = round ? view?.kind.startsWith("g1.") ? 1 : view?.kind.startsWith("g2.") ? 2 : 3 : undefined;
+  const attempt = view?.kind === "g2.speak" ? view.attempt : undefined;
+  let game: ReactNode = null;
+  if (role === "sensei") {
+    if (teacher?.stage === "g1.choose" || teacher?.stage === "g1.result") game = <GameOneTeacher state={teacher} busy={session.working} ready={session.ready} next={session.next} />;
+    else if (teacher?.stage === "g2.choosing" || teacher?.stage === "g2.speak") game = <GameTwoTeacher state={teacher} busy={session.working} ready={session.ready} pickGrammar={session.pickGrammar} pickVocab={session.pickVocab} send={session.sendPair} retry={session.tryAgain} next={session.next} />;
+    else if (teacher?.stage === "g3.choose" || teacher?.stage === "g3.result") game = <GameThreeTeacher state={teacher} busy={session.working} ready={session.ready} next={session.next} />;
+  } else {
+    if (view?.kind === "g1.choose" || view?.kind === "g1.result") game = <GameOneLearner key={`${view.kind}:${view.round}`} view={view} ready={session.ready} pending={session.pending} submit={session.submit} />;
+    else if (view?.kind === "g2.waiting" || view?.kind === "g2.speak") game = <GameTwoLearner view={view} />;
+    else if (view?.kind === "g3.choose" || view?.kind === "g3.result") game = <GameThreeLearner key={`${view.kind}:${view.round}`} view={view} ready={session.ready} pending={session.pending} submit={session.submit} />;
+  }
 
-  return <RoomShell role={role} pin={session.room?.pin} round={round} onMenu={session.room && !ended ? () => menu.current?.showModal() : undefined}>
+  return <RoomShell role={role} pin={session.room?.pin} round={round} game={gameNumber} attempt={attempt} onMenu={session.room && !ended ? () => menu.current?.showModal() : undefined}>
     <div className="room-content">
       {session.error && <div className="room-error" role="alert">
         <p>{session.error === "unavailable" ? ja.room.unavailable : ja.connection.failed}</p>
@@ -46,11 +57,11 @@ export function RoomLobby({ roomId, role }: { roomId: string; role: Role }) {
           {session.peer && <section className="game-picker">
             <h1>{ja.room.chooseGame}</h1>
             <div role="radiogroup" aria-label={ja.room.chooseGame}>
-              {([1, 2, 3] as const).map((number) => <label key={number} className={`game-card ${number === 1 && selected ? "selected" : ""}`}><input type="radio" name="game" value={number} checked={number === 1 && selected} disabled={number !== 1 || session.working} onChange={() => setSelected(true)} /><span className={`game-badge game-${number}`}>{`0${number}`}</span><span><strong>{ja.games[number].name}</strong><span>{ja.games[number].description}</span></span></label>)}
+              {([1, 2, 3] as const).map((number) => <label key={number} className={`game-card ${number === selected ? "selected" : ""}`}><input type="radio" name="game" value={number} checked={number === selected} disabled={session.working} onChange={() => setSelected(number)} /><span className={`game-badge game-${number}`}>{`0${number}`}</span><span><strong>{ja.games[number].name}</strong><span>{ja.games[number].description}</span></span></label>)}
             </div>
           </section>}
           <footer className="room-footer stacked-actions">
-            {session.peer && <button className="primary" disabled={!selected || !session.ready || session.working} onClick={session.next}>{session.workingAction === "next" ? ja.g1.loading : ja.room.startGame}</button>}
+            {session.peer && <button className="primary" disabled={!selected || !session.ready || session.working} onClick={() => { if (selected) void session.start(selected); }}>{session.workingAction === "next" ? ja.g1.loading : ja.room.startGame}</button>}
             <button className="secondary" disabled={!session.ready || session.working} onClick={session.close}>{session.workingAction === "end" ? ja.room.closing : ja.room.closeRoom}</button>
           </footer>
         </> : <>

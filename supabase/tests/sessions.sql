@@ -60,11 +60,17 @@ select test_assert(save_host_session(:'room_id', 2, :'result', :'resultview', '0
 select test_assert(save_host_session(:'room_id', 2, :'result', :'resultview', '00000000-0000-4000-8000-000000000010', 1::smallint, jsonb_build_object('view', :'resultview'::jsonb)) = 3, 'submit retry');
 select test_assert((select count(*) = 1 from room_results), 'one result per round');
 select test_assert((read_host_session(:'room_id')->>'seq')::int = 3, 'result restores with committed seq');
-select test_assert(save_host_session(:'room_id', 3, '{"stage":"ended","round":1,"played":[],"log":[]}', '{"kind":"ended","recap":{"games":[],"review":[]}}') = 4, 'close commit');
+-- Reusing the same content is a new occurrence, not a duplicate result.
+select test_assert(save_host_session(:'room_id', 3, jsonb_set(:'choosing'::jsonb, '{round}', '2'), jsonb_set(:'chooseview'::jsonb, '{round}', '2')) = 4, 'repeat content starts next occurrence');
+select test_assert(save_host_session(:'room_id', 4, jsonb_set(:'result'::jsonb, '{round}', '2'), jsonb_set(:'resultview'::jsonb, '{round}', '2'), '00000000-0000-4000-8000-000000000010', 1::smallint, jsonb_build_object('view', jsonb_set(:'resultview'::jsonb, '{round}', '2'))) = 5, 'repeat result commit');
+select test_assert(save_host_session(:'room_id', 4, jsonb_set(:'result'::jsonb, '{round}', '2'), jsonb_set(:'resultview'::jsonb, '{round}', '2'), '00000000-0000-4000-8000-000000000010', 1::smallint, jsonb_build_object('view', jsonb_set(:'resultview'::jsonb, '{round}', '2'))) = 5, 'repeat retry is idempotent');
+select test_assert((select count(*) = 2 from room_results), 'two occurrences have two results');
+select test_assert((select count(distinct view_seq) = 2 from room_results), 'result sequences are unique');
+select test_assert(save_host_session(:'room_id', 5, '{"stage":"ended","round":1,"played":[],"log":[]}', '{"kind":"ended","recap":{"games":[],"review":[]}}') = 6, 'close commit');
 select test_assert((select status = 'closed' from rooms where id = :'room_id'), 'room closed durably');
-select expect_error(format('select save_host_session(%L::uuid, 4, %L::jsonb, %L::jsonb)', :'room_id', :'lobby', '{"kind":"lobby"}'), 'P0002');
+select expect_error(format('select save_host_session(%L::uuid, 6, %L::jsonb, %L::jsonb)', :'room_id', :'lobby', '{"kind":"lobby"}'), 'P0002');
 set local role anon;
-select expect_error(format('select save_host_session(%L::uuid, 4, %L::jsonb, %L::jsonb)', :'room_id', :'lobby', '{"kind":"lobby"}'), '42501');
+select expect_error(format('select save_host_session(%L::uuid, 6, %L::jsonb, %L::jsonb)', :'room_id', :'lobby', '{"kind":"lobby"}'), '42501');
 select expect_error(format('select read_host_session(%L::uuid)', :'room_id'), '42501');
 select expect_error('select create_room()', '42501');
 rollback;

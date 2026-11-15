@@ -55,5 +55,7 @@ jobs:
           for migration in supabase/migrations/*.sql; do
             psql -v ON_ERROR_STOP=1 -f "$migration"
           done
+      - name: Check sample seeds and existing-ID reuse
+        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/seeds.sql
       - name: Check atomic saves, retries, permissions and room membership
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/sessions.sql
