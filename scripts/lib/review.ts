@@ -55,6 +55,14 @@ function preview(row: StoredDraft, catalog: Catalog) {
   const p = r.payload;
   return `<h2>${a.grammar}</h2><ul>${p.grammar.map((g) => `<li>${e(g.pattern)} · ${e(g.meaning)}<br>${a.formation}: ${e(catalog.grammar.find((s) => s.id === g.id)?.formation)}</li>`).join("")}</ul><h2>${a.vocabulary}</h2><ul>${p.vocab.map((v) => `<li>${e(v.word)}【${e(v.reading)}】 ${e(v.meaning)}</li>`).join("")}</ul><h2>${a.examples}</h2><table>${p.grammar.flatMap((g) => p.vocab.map((v) => `<tr><th>${e(g.pattern)}<br>${e(v.word)}</th><td>${e(p.examples[`${g.id}:${v.id}`])}</td></tr>`)).join("")}</table>`;
 }
+function summary(row: StoredDraft) {
+  const result = RoundRow.safeParse(row);
+  if (!result.success) return a.validationError;
+  const r = result.data;
+  if (r.game === 1) return r.payload.sentence;
+  if (r.game === 3) return r.payload.prompt;
+  return r.payload.grammar.map((g) => g.pattern).join(" · ") + " / " + r.payload.vocab.map((v) => v.word).join(" · ");
+}
 export function renderDraft(row: StoredDraft, catalog: Catalog, token: string, localBatch = false) {
   const e = escapeHtml;
   return page(`<a href="/admin/rounds">${a.drafts}</a><h2>${a.game(row.game)}</h2><article>${preview(row, catalog)}</article>
@@ -77,7 +85,7 @@ export function reviewHandler(repo: ReviewRepository, catalog: Catalog, dictiona
     if (request.method === "GET" && url.pathname === "/admin/rounds") {
       try {
         const drafts = await repo.list();
-        return page(`<h2>${a.drafts}</h2>${drafts.length ? drafts.map((r) => `<section><h3>${a.game(r.game)}</h3><a href="/admin/rounds/${r.id}">${a.review}</a></section>`).join("") : `<p>${a.empty}</p>`}`);
+        return page(`<h2>${a.drafts}</h2>${drafts.length ? drafts.map((r) => `<section><h3>${a.game(r.game)}</h3><p>${escapeHtml(summary(r))}</p><a href="/admin/rounds/${r.id}">${a.review}</a></section>`).join("") : `<p>${a.empty}</p>`}`);
       } catch { return page(a.failure, 503); }
     }
     const match = url.pathname.match(/^\/admin\/rounds\/([0-9a-f-]{36})$/);
