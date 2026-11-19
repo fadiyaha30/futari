@@ -22,8 +22,10 @@ vocabulary forms and 55 grammar points. The current private review batch is:
 All 55 grammar points are offered in Game 2. Only 110/1,093 vocabulary forms
 are targets or Game 2 candidates; 162 appear if distractors are included.
 This is an expanded review batch, **not complete first-half vocabulary coverage**.
-The selected dictionary snapshot matches 1,034 first-half forms; 59 need manual
-reading review. Do not silently count unmatched forms or distractors as targets.
+After fixing kana-headword lookup, the selected dictionary snapshot matches
+1,090 first-half forms; three compound forms remain unmatched. The private
+reading-check report lists them. They need separate verification before use. Do not silently
+count unmatched forms or distractors as targets.
 Bank presence also does not prove a learner selected/practised a Game 2 pair.
 
 The expanded batch uses longer contextual Game 1 sentences, varied grammar senses

@@ -1,5 +1,15 @@
 # Futari implementation status
 
+## Kana lookup correction (19 November 2026)
+
+JMdict kana headwords are now indexed even when the same entry has kanji
+spellings. Kanji-specific reading restrictions remain enforced. First-half
+dictionary matches increased from 1,034 to 1,090 of 1,093 forms; only three
+compound forms remain unmatched (listed in the private diagnostic report). Earlier counts below describe the prior
+lookup and are superseded by this check. All 79 existing drafts revalidated;
+none were approved or published. Lint, TypeScript, 75 tests and the Webpack
+production build passed locally.
+
 ## Expanded first-half review batch (19 November 2026)
 
 The requested scope is original vocabulary entries 1–1,080 (1,093 normalized
