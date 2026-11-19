@@ -1,5 +1,50 @@
 # Futari implementation status
 
+## Expanded first-half review batch (19 November 2026)
+
+The requested scope is original vocabulary entries 1–1,080 (1,093 normalized
+forms) and grammar points 1–55. Prepared 79 private drafts (40 Game 1, 19 Game 2,
+20 Game 3), with 171 teacher examples. All 55 grammar points are offered;
+110 vocabulary forms are targets/Game 2 candidates, 162 appear including
+distractors. Complete vocabulary coverage is explicitly false: 983 target forms
+remain missing. The subset has 1,034 dictionary-matched forms and 59 requiring
+manual reading review. No content has been approved or published.
+
+## Free authored pilot (19 November 2026)
+
+The owner chose a free, one-month workflow instead of OpenAI API generation.
+`content:drafts` validates authored JSON into a private local batch; local
+`content:review -- --batch ...` needs no API or service-role key. Reviewed rows
+can be exported as SQL with transactional source-ID/Game 2 key remapping.
+Five rounds per game and all 45 Game 2 examples are prepared and structurally
+validated under ignored `.local/questions/`. They are drafts, not native-speaker
+approved. No new rows or approvals have been applied to production.
+The OpenAI API workflow remains optional; no purchase or paid generation occurred.
+
+## 19 November 2026: generation/review preparation
+
+Local scripts now implement bounded offline generation with OpenAI structured
+outputs and source-bound validation, JMdict reading checks, private recovery
+files, and draft-only insertion. A separate loopback-only owner reviewer can
+preview, edit, approve and reject drafts with revalidation and stale-write/CSRF
+checks. No public admin route or database migration is introduced.
+
+Verification: lint and strict TypeScript passed, 68 tests passed (including
+bounded generation, rejected outputs, recovery ordering, reading restrictions,
+source identity, CSRF/Host/Origin checks and stale reviews), and the Webpack
+production build passed. The Game 2 review layout was inspected in Chrome with
+synthetic data. Credentialed API/database execution and the live reviewer have
+not yet been verified.
+
+The local source/dictionary preflight found 2,194 source forms, 1,845 verified
+readings, 1,144 initial Game 1 noun candidates and 110 grammar points against a
+2024-10-07 JMdict snapshot. Unmatched forms are excluded, not declared incorrect.
+API key, model and Supabase service-role configuration remain empty; no real
+generation, draft insertion or approval has occurred. See
+`docs/QUESTION_GENERATION.md` for setup and first-batch/review commands.
+
+The historical entries below describe prior completed phases and their then-current status.
+
 Updated 15 November 2026. Production: https://futari-benkyoukai-n3.vercel.app.
 The previous `futari-red-one.vercel.app` address redirects to it.
 

@@ -18,7 +18,12 @@ Phase 4 is merged and deployed: Games 2 and 3 and continuous saved-content play.
 It adds migration `0003_continuous_play.sql` and sample content in
 `supabase/seed_phase4.sql`. See `docs/PHASE4_TESTING.md` for checks and
 `docs/SETUP_STATUS.md` for current verification. Phase 5 starts with the offline content importer; see `docs/CONTENT_IMPORT.md`.
-Question generation, admin review, and full session recap presentation remain later work.
+Local question preparation and owner review tools are implemented; see
+[`docs/QUESTION_GENERATION.md`](docs/QUESTION_GENERATION.md). The current free
+workflow imports authored drafts and reviews local batches without API keys.
+An expanded private 79-round first-half batch is ready for owner review;
+approval/publication and complete vocabulary coverage are still pending.
+Full session recap presentation remains later work.
 
 ## Local development
 
@@ -49,8 +54,9 @@ verified by GitHub Actions.
 5. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in `.env.local`.
    A Supabase publishable key can be used in the second variable.
 
-The service role, OpenAI key/model, and admin secret are reserved for later
-server-side tools. They are unnecessary for the current home and anonymous sign-in.
+The service role and OpenAI key/model are used only by local content scripts.
+The local reviewer needs no admin secret and has no production admin route.
+These credentials are unnecessary for gameplay and anonymous sign-in.
 Never prefix these secrets with `NEXT_PUBLIC_` or commit their values.
 
 The server helper is intended for route handlers and server actions. Add Supabase's
@@ -90,8 +96,9 @@ The teacher holds full state; `toGuestView()` is the only projection sent to the
 learner. The learner must never query round payloads. Study sessions make no OpenAI
 calls and have no timers, scores, recording, or automatic speech assessment.
 
-Before later implementation, resolve section 16 with the owner: disconnect presentation, distractor-reading checks, and
-admin protection. Continuous selection is specified in section 7.4. The Phase 4 fixture supplies
+Section 16 still tracks disconnect presentation; reading checks and the initial
+local-only admin boundary were agreed with the owner on 19 November 2026.
+Continuous selection is specified in section 7.4. The Phase 4 fixture supplies
 UUIDs and all nine grammar/vocabulary example combinations.
 
 ## Offline dependency bootstrap
