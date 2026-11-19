@@ -21,6 +21,19 @@ describe("JMdict verification", () => {
     const payload = materialize(1, raw1, source);
     expect(() => validateDraft(1, payload, source, index)).toThrow("share a JMdict reading");
   });
+  it("recognizes kana headwords alongside kanji without allowing restricted cross-pairings", () => {
+    const index = new ReadingIndex({ version: "test", dictDate: "test", words: [{
+      kanji: [{ text: "甲" }, { text: "乙" }],
+      kana: [{ text: "こう", appliesToKanji: ["甲"] }, { text: "おつ", appliesToKanji: ["乙"] }],
+      sense: [{ partOfSpeech: ["n"] }],
+    }] });
+    expect(index.has("こう", "こう")).toBe(true);
+    expect(index.has("おつ", "おつ")).toBe(true);
+    expect(index.has("甲", "おつ")).toBe(false);
+    expect(index.has("乙", "こう")).toBe(false);
+    expect(index.has("こう", "おつ")).toBe(false);
+    expect(index.noun({ ...source.vocab[0], word: "こう", reading: "こう" })).toBe(false);
+  });
 });
 
 describe("source-bound draft validation", () => {

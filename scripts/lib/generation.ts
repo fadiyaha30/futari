@@ -44,7 +44,9 @@ export class ReadingIndex {
         }
         if (entry.sense.some((s) => s.partOfSpeech.includes("n"))) this.nouns.add(spelling.text);
       }
-      if (!entry.kanji.length) for (const reading of entry.kana) this.add(reading.text, reading.text);
+      // A kana headword remains valid when the entry also lists kanji spellings.
+      // Keep kanji/reading restrictions above; do not cross-pair those spellings.
+      for (const reading of entry.kana) this.add(reading.text, reading.text);
     }
   }
   private add(word: string, reading: string) {
