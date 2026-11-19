@@ -76,3 +76,18 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f /tmp/futari-import-test.sql
           psql -v ON_ERROR_STOP=1 -f /tmp/futari-import-test.sql
           psql -v ON_ERROR_STOP=1 -f supabase/tests/import-check.sql
+      - name: Verify offline draft export, source mapping, rollback and approval preservation
+        run: |
+          node --import tsx scripts/tests/offline-rounds-fixture.ts
+          createdb futari_rounds_test
+          export PGDATABASE=futari_rounds_test
+          psql -v ON_ERROR_STOP=1 -f /tmp/futari-rounds-setup-test.sql
+          if psql -v ON_ERROR_STOP=1 -f /tmp/futari-rounds-draft-test.sql; then
+            exit 1
+          fi
+          psql -v ON_ERROR_STOP=1 -f /tmp/futari-rounds-restore-test.sql
+          psql -v ON_ERROR_STOP=1 -f /tmp/futari-rounds-draft-test.sql
+          psql -v ON_ERROR_STOP=1 -f /tmp/futari-rounds-draft-test.sql
+          psql -v ON_ERROR_STOP=1 -f /tmp/futari-rounds-approved-test.sql
+          psql -v ON_ERROR_STOP=1 -f /tmp/futari-rounds-draft-test.sql
+          psql -v ON_ERROR_STOP=1 -f /tmp/futari-rounds-check-test.sql

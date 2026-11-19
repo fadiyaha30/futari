@@ -4,6 +4,18 @@
  * Study content (sentences, words, English meanings) comes from the database, not from this file.
  */
 export const ja = {
+  admin: {
+    title: "問題の確認", localOnly: "このパソコンでのみ使う確認画面", drafts: "下書き一覧", empty: "確認する下書きはありません。",
+    game: (n: number) => `ゲーム${n}`, review: "確認する", edit: "問題データを編集", note: "確認メモ", save: "下書きを保存", approve: "承認して出題する", reject: "却下する",
+    languageCheck: "日本語・英訳・語義・読みが正しく、N3の練習として自然です。",
+    answerCheck: "正解と不正解の区別が明確で、別の正解はありません。",
+    exampleCheck: "9つすべての例文で、文法の意味・接続と単語の使い方を確認しました。",
+    approvedWarning: "承認するとゲームで使えるようになります。編集後は下書きを保存して、表示を確認してから承認してください。",
+    localApprovalWarning: "編集後は下書きを保存して、表示を確認してから承認してください。ここでの承認はローカルファイルだけに保存されます。出題する前に、承認済みの問題をデータベースへ取り込んでください。",
+    validationError: "保存できません。構造・出典との一致・読み・選択肢・例文を確認してください。",
+    changedError: "問題が更新されています。一覧から開き直してください。", denied: "このリクエストは許可されていません。", failure: "読み込みに失敗しました。ローカル設定と接続を確認してください。",
+    notFound: "問題が見つかりません。", correct: "正解", incorrect: "不正解", grammar: "文法", vocabulary: "単語", examples: "先生用の例文", formation: "接続", payloadHint: "選択肢・問題文・例文は以下のデータで修正できます。出典の単語・読み・意味・IDは変更できません。",
+  },
   connection: {
     failed: "接続できませんでした。もう一度お試しください。",
     retry: "再接続",

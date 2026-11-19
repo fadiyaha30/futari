@@ -15,7 +15,11 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "check": "npm run lint && npm run typecheck && npm test && npm run build",
-    "content:import": "node --import tsx scripts/import-lists.ts"
+    "content:import": "node --import tsx scripts/import-lists.ts",
+    "content:generate": "node --import tsx scripts/generate-rounds.ts",
+    "content:review": "node --import tsx scripts/review-rounds.ts",
+    "content:drafts": "node --import tsx scripts/import-rounds.ts",
+    "content:report": "node --import tsx scripts/report-rounds.ts"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",

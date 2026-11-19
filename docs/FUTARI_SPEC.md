@@ -324,12 +324,32 @@ G3 { prompt, promptEn, choices[3–6]: { text, reading, meaning, correct } }
 
 The session UI never calls the OpenAI API (rule R4).
 
+**Current owner choice (19 November 2026): free authored drafts.** Prepare
+questions in chat from the cleaned PDF lists, then use `scripts/import-rounds.ts`
+to validate and create a private local batch. The model/author does not supply
+approval status, source glosses or database IDs. The loopback reviewer supports
+`--batch` without database credentials. Local approvals remain private until
+an explicit approved SQL export is applied through Supabase's SQL editor.
+Exports resolve source natural keys to real UUIDs and all nine Game 2 example
+keys inside one transaction, abort on source mismatches, and preserve existing
+reviewed rows. The OpenAI API workflow below is optional, not required. Start
+with five drafts per game, including all 45 Game 2 example sentences.
+
+The owner subsequently selected the first half of the PDFs (vocabulary source
+entries 1–1,080 and grammar entries 1–55) and requested both more rounds and
+harder questions. This scope is 1,093 normalized word/reading forms and 55
+grammar points. Coverage reports distinguish target/teacher-candidate words
+from distractors and distinguish saved-bank presence from session practice.
+An initial expanded private review batch contains 79 drafts (40/19/20 by game),
+all 55 grammar candidates and 171 Game 2 examples; it does not yet cover all
+first-half vocabulary. Human review/approval remains required before publication.
+
 | Step | What happens | Where |
 |---|---|---|
 | 1 Import | Load the owner's N3 vocabulary and grammar lists into `vocab` and `grammar`. Upsert on `(word, reading)` and `pattern`. | `scripts/import-lists.ts` |
 | 2 Generate | For selected items, request rounds with structured outputs whose JSON schema matches the payload. | `scripts/generate-rounds.ts --game <1|2|3> --count <n>` |
 | 3 Validate | Zod parse; Game 1 span refinement; distractor reading check; Game 3 has at least one correct choice; shuffle Game 1 options. Discard failures and log why. | same script |
-| 4 Review | Insert as `draft`. The owner approves, edits or rejects on `/admin/rounds`. | admin route |
+| 4 Review | Insert as `draft`. The owner approves, edits or rejects on `/admin/rounds` in a separate loopback-only review server. | `scripts/review-rounds.ts` |
 | 5 Play | The host loads random `approved` rounds (section 7.4). | Sensei's phone |
 
 The owner supplied both lists as PDFs. Clean them locally into versioned JSON
@@ -340,6 +360,32 @@ playable rounds. Uncertain reading/sense mappings remain in a local review file.
 PDFs, cleaned lists, examples, reports and generated SQL must not enter Git.
 
 Generation guidance for prompts: natural N3-level sentences that use the target item; Game 1 distractors that are real words, plausible in shape but clearly wrong by sound and context; short English glosses; Game 3 categories harder than the 犬・猫・卵 sample, built from the supplied vocabulary; Game 2 examples that use both items naturally.
+
+Owner decisions, 19 November 2026: use the cleaned PDF vocabulary/grammar as
+sources and local JMdict lookup for reading verification. Respect JMdict
+`appliesToKanji` restrictions and compare all known readings after kana
+normalization. Unknown/mismatched readings and any Game 1 reading overlap are
+rejected. Initially Game 1 uses whole, uninflected dictionary nouns containing
+kanji; broader conjugated targets need a separate verified surface-reading path.
+The owner still reviews sentence ambiguity, naturalness, senses and all nine
+Game 2 examples; dictionary lookup cannot establish semantic correctness.
+
+Begin with five attempts per game; invalid/refused outputs do not trigger
+replacement paid calls. `--execute` explicitly enables API calls and draft-only
+database writes; default mode checks local sources/dictionary with no network.
+Each valid draft is also recorded under ignored `.local/generation/` before
+database insertion. All source IDs, readings and glosses are resolved in code.
+The model never sets review status. Existing reviewed rows are not overwritten
+by repeated draft insertion. Content-derived IDs deduplicate identical payloads.
+
+The initial review UI is a separate HTTP server bound only to `127.0.0.1`, not
+a Next.js route or Vercel feature. It enforces exact Host/Origin checks and a
+per-process CSRF token. Supabase credentials remain in the script. Saving edits
+keeps draft status and revalidates; approval requires the saved preview and
+explicit linguistic/answer-quality checks. Concurrent updates are rejected.
+Rejected drafts can be quarantined even if structurally invalid. No schema,
+learner payload, RLS or gameplay change is needed. Online owner-only login is
+deferred until an online review interface is requested.
 
 ---
 
@@ -390,14 +436,15 @@ futari/
 ├─ supabase/migrations/0001_init.sql
 ├─ scripts/
 │  ├─ import-lists.ts
-│  └─ generate-rounds.ts
+│  ├─ generate-rounds.ts
+│  └─ review-rounds.ts          separate loopback-only owner UI
 └─ src/
    ├─ app/
    │  ├─ page.tsx                Home (Create room / Join room)
    │  ├─ join/page.tsx           PIN entry (Seito)
    │  ├─ host/[roomId]/page.tsx  Sensei session
    │  ├─ play/[roomId]/page.tsx  Seito session
-   │  └─ admin/rounds/page.tsx   Round review (owner only)
+   │                            no public admin route in initial scope
    ├─ components/                Header, buttons, option cards, per-game screens
    └─ lib/
       ├─ supabase/               browser and server clients
@@ -409,7 +456,10 @@ futari/
          └─ host.ts              Appendix A.4
 ```
 
-Protect `/admin` with a server-side check against `ADMIN_SECRET` (for example HTTP basic auth in middleware). Admin writes go through server route handlers that use the service role.
+Initial review is local-only via `npm run content:review`, with no public
+`/admin` route. Its server uses the service role. A future online review page
+requires owner-identity authentication before deployment; `ADMIN_SECRET` is
+reserved and unused by the local review server.
 
 ### Environment variables
 
@@ -532,8 +582,8 @@ Game 3:
 Ask before implementing these:
 
 1. **Disconnect screens.** The connection-status behaviour in 6.6 is not yet mocked up. Is a status line enough?
-2. **Reading check.** JMdict lookup or a morphological analyser such as kuromoji for verifying distractor readings?
-3. **Admin protection.** Is an `ADMIN_SECRET` basic-auth check sufficient?
+2. **Reading check — resolved 19 November 2026.** JMdict with reading restrictions, conservative rejection and human review (section 9).
+3. **Admin protection — resolved for initial scope 19 November 2026.** Loopback-only local review server; online owner login deferred (sections 9 and 11).
 
 ---
 
