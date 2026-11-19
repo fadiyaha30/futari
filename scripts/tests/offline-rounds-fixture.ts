@@ -32,7 +32,7 @@ do $$ begin if exists(select 1 from public.rounds) then raise exception 'Rollbac
 ${source.grammar.map((g) => `update public.grammar set formation=${quote(g.formation)} where id=${quote(g.id)};`).join("\n")}
 `);
 await writeFile("/tmp/futari-rounds-check-test.sql", `
-do $$ declare r public.rounds; g jsonb; v jsonb; begin
+do $rounds_check$ declare r public.rounds; g jsonb; v jsonb; begin
   select * into strict r from public.rounds;
   if r.status<>'approved' then raise exception 'Approval did not persist'; end if;
   if r.review_note<>${quote(literal)} then raise exception 'SQL literal changed'; end if;
@@ -45,5 +45,5 @@ do $$ declare r public.rounds; g jsonb; v jsonb; begin
       if not (r.payload->'examples' ? ((g->>'id') || ':' || (v->>'id'))) then raise exception 'Example key not remapped'; end if;
     end loop;
   end loop;
-end $$;
+end $rounds_check$;
 `);
