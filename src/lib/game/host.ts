@@ -137,7 +137,7 @@ function logRound(log: LogEntry[], game: GameNo, review: ReviewItem[]): LogEntry
   return [...log, { game, review }];
 }
 
-/** Call when Sensei taps Next round in Game 2 (no submit from Seito there). */
+/** Call when Sensei leaves a spoken Game 2 round (next, game switch, or end). */
 export function logG2Round(s: HostState): LogEntry[] {
   return logRound(s.log, 2, []);
 }

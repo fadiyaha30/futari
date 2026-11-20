@@ -27,9 +27,9 @@ export function RoomLobby({ roomId, role }: { roomId: string; role: Role }) {
     else if (teacher?.stage === "g2.choosing" || teacher?.stage === "g2.speak") game = <GameTwoTeacher state={teacher} busy={session.working} ready={session.ready} pickGrammar={session.pickGrammar} pickVocab={session.pickVocab} send={session.sendPair} retry={session.tryAgain} next={session.next} />;
     else if (teacher?.stage === "g3.choose" || teacher?.stage === "g3.result") game = <GameThreeTeacher state={teacher} busy={session.working} ready={session.ready} next={session.next} />;
   } else {
-    if (view?.kind === "g1.choose" || view?.kind === "g1.result") game = <GameOneLearner key={`${view.kind}:${view.round}`} view={view} ready={session.ready} pending={session.pending} submit={session.submit} />;
+    if (view?.kind === "g1.choose" || view?.kind === "g1.result") game = <GameOneLearner key={`${view.kind}:${view.round}`} view={view} ready={session.canSubmit} pending={session.pending} submit={session.submit} />;
     else if (view?.kind === "g2.waiting" || view?.kind === "g2.speak") game = <GameTwoLearner view={view} />;
-    else if (view?.kind === "g3.choose" || view?.kind === "g3.result") game = <GameThreeLearner key={`${view.kind}:${view.round}`} view={view} ready={session.ready} pending={session.pending} submit={session.submit} />;
+    else if (view?.kind === "g3.choose" || view?.kind === "g3.result") game = <GameThreeLearner key={`${view.kind}:${view.round}`} view={view} ready={session.canSubmit} pending={session.pending} submit={session.submit} />;
   }
 
   return <RoomShell role={role} pin={session.room?.pin} round={round} game={gameNumber} attempt={attempt} onMenu={session.room && !ended ? () => menu.current?.showModal() : undefined}>
@@ -39,6 +39,7 @@ export function RoomLobby({ roomId, role }: { roomId: string; role: Role }) {
         {session.error === "connection" && <button className="secondary" onClick={session.retry}>{ja.connection.retry}</button>}
         {session.error === "unavailable" && <Link className="text-link" href="/join">{ja.home.joinRoom}</Link>}
       </div>}
+      {game && session.room && !ended && !session.peer && <p className="connection-status" role="status">{role === "sensei" ? ja.session.seitoDisconnected : ja.session.senseiDisconnected}</p>}
       {!session.room && !session.error && <p className="room-loading" role="status">{ja.room.loading}</p>}
       {ended ? <>
         <section className="waiting-panel"><h1>{ja.ended.title}</h1><p>{ja.ended.closedBySensei}</p></section>

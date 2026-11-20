@@ -49,8 +49,8 @@ export type HostCommand =
 export function transitionHost(state: HostState, command: HostCommand): HostState | null {
   if (state.stage === "ended") return null;
   if (command.type === "guest") return applyGuestAction(state, command.action);
-  if (command.type === "end") return { stage: "ended", round: state.round, log: state.log, played: state.played };
-  if (command.type === "lobby") return { stage: "lobby", round: 0, log: state.log, played: state.played };
+  if (command.type === "end") return { stage: "ended", round: state.round, log: state.stage === "g2.speak" ? logG2Round(state) : state.log, played: state.played };
+  if (command.type === "lobby") return { stage: "lobby", round: 0, log: state.stage === "g2.speak" ? logG2Round(state) : state.log, played: state.played };
   if (command.type === "g2.grammar") {
     if (state.stage !== "g2.choosing" || !state.data.grammar.some((g) => g.id === command.id)) return null;
     return { ...state, grammarId: state.grammarId === command.id ? undefined : command.id };
@@ -106,7 +106,7 @@ export class HostSession {
         ? { roundId: next.roundId, game: 1 as const, view }
         : next.stage === "g3.result" && this.state.stage === "g3.choose"
           ? { roundId: next.roundId, game: 3 as const, view }
-          : this.state.stage === "g2.speak" && action.type === "round"
+          : this.state.stage === "g2.speak" && ["round", "lobby", "end"].includes(action.type)
             ? { roundId: this.state.roundId, game: 2 as const, view: toGuestView(this.state) } : null;
       const seq = await this.persist({ state: next, view, expectedSeq: this.seq, result });
       this.state = next;
