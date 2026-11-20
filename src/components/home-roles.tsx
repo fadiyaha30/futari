@@ -30,14 +30,14 @@ export function HomeRoles() {
       <button type="button" className="role-card sensei-card" disabled={busy} onClick={create}>
         <span className="role-avatar" aria-hidden="true">{ja.role.sensei}</span>
         <span className="role-name">{ja.role.sensei}</span>
-        <span className="role-description">{ja.home.senseiDescription}</span>
-        <span className="role-action">{busy ? ja.room.creating : ja.home.createRoom}</span>
+        <span className="role-description">{ja.home.senseiDescription.split("、").map((part, index, parts) => <span key={part}>{part}{index < parts.length - 1 ? "、" : ""}</span>)}</span>
+        <span className="role-action">{busy ? ja.room.creating : ja.home.createRoom}<span aria-hidden="true">↗</span></span>
       </button>
       <button type="button" className="role-card seito-card" disabled={busy} onClick={() => router.push("/join")}>
         <span className="role-avatar" aria-hidden="true">{ja.role.seito}</span>
         <span className="role-name">{ja.role.seito}</span>
-        <span className="role-description">{ja.home.seitoDescription}</span>
-        <span className="role-action">{ja.home.joinRoom}</span>
+        <span className="role-description">{ja.home.seitoDescription.split("、").map((part, index, parts) => <span key={part}>{part}{index < parts.length - 1 ? "、" : ""}</span>)}</span>
+        <span className="role-action">{ja.home.joinRoom}<span aria-hidden="true">↗</span></span>
       </button>
     </div>
     {error && <p className="room-error" role="alert">{ja.connection.failed}</p>}

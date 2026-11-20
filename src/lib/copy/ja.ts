@@ -49,6 +49,17 @@ export const ja = {
 
   home: {
     title: "futari",
+    eyebrow: "ふたりの、JLPT N3勉強会",
+    welcome: ["ふたりで、", "わかる楽しさを。"],
+    startLabel: "さあ、はじめましょう",
+    startHint: "先生がルームを作り、生徒が4桁のPINで参加します。",
+    guideHint: "はじめての方はこちら",
+    gameIntro: "聞いて、話して、少しずつ。",
+    gameNotes: { 1: "先生の声を聞いて、正しい漢字を見つけよう。", 2: "文法と単語を組み合わせて、自分の言葉で話そう。", 3: "耳をすませて、当てはまる答えを全部選ぼう。" },
+    deskWord: "学ぶ",
+    deskReading: "まなぶ",
+    deskNote: "ひとりより、ふたりで。",
+    footerNote: "今日も、ふたりのペースで。",
     tagline: "JLPT N3に向けて、ふたりで楽しく勉強しよう！",
     greeting: "高橋先生、よろしくお願いします！",
     viewGuide: "ユーザーガイドを見る",
