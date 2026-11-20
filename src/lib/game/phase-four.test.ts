@@ -124,3 +124,19 @@ it("keeps the public SQL seed aligned with validated sample fixtures", () => {
   const payloads = [...sql.matchAll(/\$payload\$([\s\S]*?)\$payload\$::jsonb/g)].map((match) => JSON.parse(match[1]));
   expect(payloads).toEqual(rows.map((row) => row.payload));
 });
+
+describe("leaving a spoken Game 2 round", () => {
+  it.each(["lobby", "end"] as const)("saves the last spoken round once when the teacher chooses %s", async (type) => {
+    const commits: Commit[] = [];
+    const session = new HostSession(speaking, 10, async (commit) => {
+      commits.push(commit);
+      return commit.expectedSeq + 1;
+    }, vi.fn(async () => undefined), vi.fn());
+    await session.enqueue({ type });
+    expect(session.state.log).toEqual([{ game: 2, review: [] }]);
+    expect(commits[0].result).toEqual({ roundId: g2.id, game: 2, view: toGuestView(speaking) });
+    await session.enqueue({ type });
+    expect(commits.filter((commit) => commit.result)).toHaveLength(1);
+    expect(session.state.log).toHaveLength(1);
+  });
+});

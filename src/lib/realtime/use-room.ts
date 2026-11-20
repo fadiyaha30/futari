@@ -7,7 +7,8 @@ import { createClient } from "@/lib/supabase/browser";
 import { ensureAnonymousSession } from "@/lib/supabase/session";
 import { toGuestView, type HostState, type GameNo } from "@/lib/game/host";
 import { committedHostReducer, gameOfState, HostSession, HostSnapshot, type Commit, type HostCommand } from "@/lib/game/session";
-import { CHANNEL, EVENT, GuestAction, GuestView, ViewMessage } from "@/lib/game/protocol";
+import { CHANNEL, EVENT, GuestAction, GuestView, type ViewMessage } from "@/lib/game/protocol";
+import { reconcileGuestView } from "./guest-view";
 import { readRoom } from "@/lib/rooms/client";
 import { nextApprovedRound } from "@/lib/rooms/rounds";
 import { hasPeer, initialLobby, isMember, type Role, type Room } from "@/lib/rooms/model";
@@ -42,11 +43,12 @@ export function useRoom(roomId: string, role: Role) {
     const update = (change: Partial<Screen>) => {
       if (!disposed) setScreen((previous) => ({ ...previous, ...change }));
     };
-    const receive = (payload: unknown) => {
-      const message = ViewMessage.safeParse(payload);
-      if (disposed || !message.success || message.data.seq <= seq) return;
-      seq = message.data.seq;
-      const view = message.data.view;
+    const receive = (payload: unknown, authoritativeSnapshot = false) => {
+      if (disposed) return;
+      const message = reconcileGuestView(payload, seq, pendingRound.current, authoritativeSnapshot);
+      if (!message) return;
+      seq = message.seq;
+      const view = message.view;
       pendingRound.current = null;
       setPending(false);
       update({ view, viewSeq: seq });
@@ -119,7 +121,7 @@ export function useRoom(roomId: string, role: Role) {
           if (disposed || version !== syncVersion || !channel) return;
           currentRoom = latest;
           update({ room: latest, peer: hasPeer(channel.presenceState(), latest, role) });
-          if (role === "seito") receive({ seq: latest.view_seq, view: latest.guest_view });
+          if (role === "seito") receive({ seq: latest.view_seq, view: latest.guest_view }, true);
         } catch { update({ error: "connection" }); }
       });
       if (role === "sensei") {
@@ -166,7 +168,7 @@ export function useRoom(roomId: string, role: Role) {
             const latest = await readRoom(roomId);
             if (disposed) return;
             update({ room: latest });
-            receive({ seq: latest.view_seq, view: latest.guest_view });
+            receive({ seq: latest.view_seq, view: latest.guest_view }, true);
             await commands.current?.send({ type: "hello" });
           }
           update({ ready: true, error: null });
@@ -192,7 +194,7 @@ export function useRoom(roomId: string, role: Role) {
   }
   async function submit(choice: number | number[]) {
     const view = screen.view;
-    if (role !== "seito" || !screen.ready || !commands.current || (view?.kind !== "g1.choose" && view?.kind !== "g3.choose") || pendingRound.current === view.round) return;
+    if (role !== "seito" || !screen.ready || !screen.peer || !commands.current || (view?.kind !== "g1.choose" && view?.kind !== "g3.choose") || pendingRound.current === view.round) return;
     let action: GuestAction;
     if (view.kind === "g1.choose" && typeof choice === "number") action = { type: "g1.submit", round: view.round, viewSeq: screen.viewSeq, choice };
     else if (view.kind === "g3.choose" && Array.isArray(choice)) action = { type: "g3.submit", round: view.round, viewSeq: screen.viewSeq, choices: choice };
@@ -207,7 +209,7 @@ export function useRoom(roomId: string, role: Role) {
     }
   }
   return {
-    ...screen, hostState, working, workingAction, pending, submit,
+    ...screen, canSubmit: screen.ready && screen.peer, hostState, working, workingAction, pending, submit,
     next: () => host({ type: "next" }), start: (game: GameNo) => host({ type: "next", game }),
     pickGrammar: (id: string) => host({ type: "g2.grammar", id }),
     pickVocab: (id: string) => host({ type: "g2.vocab", id }),
