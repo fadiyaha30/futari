@@ -34,7 +34,7 @@ export function RoomLobby({ roomId, role }: { roomId: string; role: Role }) {
     else if (view?.kind === "g3.choose" || view?.kind === "g3.result") game = <GameThreeLearner key={`${view.kind}:${view.round}`} view={view} ready={session.canSubmit} pending={session.pending} submit={session.submit} />;
   }
 
-  return <RoomShell role={role} teacherName={session.room?.teacher_name} pin={session.room?.pin} round={round} game={gameNumber} attempt={attempt} onMenu={session.room && !ended ? () => menu.current?.showModal() : undefined}>
+  return <RoomShell role={role} teacherName={session.room?.teacher_name} pin={role === "sensei" && !session.room?.teacher_name && teacher?.stage === "lobby" ? undefined : session.room?.pin} round={round} game={gameNumber} attempt={attempt} onMenu={session.room && !ended ? () => menu.current?.showModal() : undefined}>
     <div className="room-content">
       {session.error && <div className="room-error" role="alert">
         <p>{session.error === "unavailable" ? ja.room.unavailable : ja.connection.failed}</p>
