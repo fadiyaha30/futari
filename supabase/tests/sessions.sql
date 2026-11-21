@@ -1,4 +1,4 @@
--- Run only against the disposable CI database after both migrations.
+-- Run only against the disposable CI database after all migrations.
 \set ON_ERROR_STOP on
 begin;
 grant select, insert, update, delete on all tables in schema public to anon, authenticated;
@@ -29,7 +29,15 @@ select out_room_id as room_id, out_pin as pin from create_room() \gset
 \set chooseview '{"kind":"g1.choose","round":1,"options":["a","b","c"]}'
 \set result '{"stage":"g1.result","round":1,"roundId":"00000000-0000-4000-8000-000000000010","choice":1,"data":{},"played":["00000000-0000-4000-8000-000000000010"],"log":[{"game":1,"review":[]}]}'
 \set resultview '{"kind":"g1.result","round":1,"options":[],"selected":1,"correct":0}'
-select test_assert((read_host_session(:'room_id')->>'seq')::int = 0, 'initial consistent host read');
+select test_assert(set_room_teacher_name(:'room_id', ' 高橋先生 ') = '高橋', 'host saves normalized display name');
+select test_assert((select teacher_name = '高橋' from rooms where id = :'room_id'), 'name persists on room');
+select test_assert(set_room_teacher_name(:'room_id', 'takahashi') = 'takahashi', 'roman spelling is preserved');
+select test_assert(set_room_teacher_name(:'room_id', '高橋') = '高橋', 'host chooses kanji spelling');
+select expect_error(format('select set_room_teacher_name(%L::uuid, %L)', :'room_id', '先生'), '22023');
+select expect_error(format('select set_room_teacher_name(%L::uuid, %L)', :'room_id', '　 '), '22023');
+select expect_error(format('select set_room_teacher_name(%L::uuid, %L)', :'room_id', repeat('あ', 33)), '22023');
+select expect_error(format('select set_room_teacher_name(%L::uuid, %L)', :'room_id', E'高\n橋'), '22023');
+select test_assert((read_host_session(:'room_id')->>'seq')::int = 0, 'name does not alter gameplay sequence');
 select test_assert(save_host_session(:'room_id', 0, :'lobby', '{"kind":"lobby"}') = 1, 'initial save');
 select test_assert(save_host_session(:'room_id', 1, :'choosing', :'chooseview') = 2, 'start round');
 select test_assert(save_host_session(:'room_id', 1, :'choosing', :'chooseview') = 2, 'exact retry is idempotent');
@@ -45,6 +53,8 @@ select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000002
 select test_assert(join_room(:'pin') = :'room_id'::uuid, 'learner joins');
 select test_assert(join_room(:'pin') = :'room_id'::uuid, 'same learner can rejoin');
 select test_assert((select count(*) = 1 from rooms), 'learner reads own room');
+select test_assert((select teacher_name = '高橋' from rooms where id = :'room_id'), 'learner sees chosen teacher name');
+select expect_error(format('select set_room_teacher_name(%L::uuid, %L)', :'room_id', '別名'), '42501');
 select test_assert((select count(*) = 0 from room_snapshots), 'learner cannot read snapshots');
 select test_assert((select count(*) = 0 from rounds), 'learner cannot read answer payloads');
 select test_assert((select count(*) = 0 from room_results), 'no pre-submit results');
@@ -68,9 +78,11 @@ select test_assert((select count(*) = 2 from room_results), 'two occurrences hav
 select test_assert((select count(distinct view_seq) = 2 from room_results), 'result sequences are unique');
 select test_assert(save_host_session(:'room_id', 5, '{"stage":"ended","round":1,"played":[],"log":[]}', '{"kind":"ended","recap":{"games":[],"review":[]}}') = 6, 'close commit');
 select test_assert((select status = 'closed' from rooms where id = :'room_id'), 'room closed durably');
+select expect_error(format('select set_room_teacher_name(%L::uuid, %L)', :'room_id', '変更'), '42501');
 select expect_error(format('select save_host_session(%L::uuid, 6, %L::jsonb, %L::jsonb)', :'room_id', :'lobby', '{"kind":"lobby"}'), 'P0002');
 set local role anon;
 select expect_error(format('select save_host_session(%L::uuid, 6, %L::jsonb, %L::jsonb)', :'room_id', :'lobby', '{"kind":"lobby"}'), '42501');
 select expect_error(format('select read_host_session(%L::uuid)', :'room_id'), '42501');
 select expect_error('select create_room()', '42501');
+select expect_error(format('select set_room_teacher_name(%L::uuid, %L)', :'room_id', '別名'), '42501');
 rollback;

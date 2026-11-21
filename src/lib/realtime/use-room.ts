@@ -9,7 +9,7 @@ import { toGuestView, type HostState, type GameNo } from "@/lib/game/host";
 import { committedHostReducer, gameOfState, HostSession, HostSnapshot, type Commit, type HostCommand } from "@/lib/game/session";
 import { CHANNEL, EVENT, GuestAction, GuestView, type ViewMessage } from "@/lib/game/protocol";
 import { reconcileGuestView } from "./guest-view";
-import { readRoom } from "@/lib/rooms/client";
+import { readRoom, saveTeacherName } from "@/lib/rooms/client";
 import { nextApprovedRound } from "@/lib/rooms/rounds";
 import { hasPeer, initialLobby, isMember, type Role, type Room } from "@/lib/rooms/model";
 
@@ -30,6 +30,7 @@ export function useRoom(roomId: string, role: Role) {
   const commands = useRef<{
     host: (command: HostRequest) => Promise<void>;
     send: (action: GuestAction) => Promise<void>;
+    name: (name: string) => Promise<void>;
   } | null>(null);
 
   useEffect(() => {
@@ -134,6 +135,13 @@ export function useRoom(roomId: string, role: Role) {
       } else channel.on("broadcast", { event: EVENT.view }, ({ payload }) => receive(payload));
 
       commands.current = {
+        name: async (name) => {
+          if (role !== "sensei" || disposed) throw new Error("Not the room host");
+          const saved = await saveTeacherName(roomId, name);
+          if (disposed) return;
+          currentRoom = { ...currentRoom, teacher_name: saved };
+          update({ room: currentRoom });
+        },
         host: async (command) => {
           if (!controller || role !== "sensei" || disposed) return;
           if (command.type === "next") {
@@ -209,6 +217,10 @@ export function useRoom(roomId: string, role: Role) {
     }
   }
   return {
+    setTeacherName: async (name: string) => {
+      if (!commands.current || role !== "sensei") throw new Error("Room is not ready");
+      await commands.current.name(name);
+    },
     ...screen, canSubmit: screen.ready && screen.peer, hostState, working, workingAction, pending, submit,
     next: () => host({ type: "next" }), start: (game: GameNo) => host({ type: "next", game }),
     pickGrammar: (id: string) => host({ type: "g2.grammar", id }),

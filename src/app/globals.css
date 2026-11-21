@@ -181,116 +181,16 @@ mark { color: inherit; background: #f4dda6; border-radius: 3px; padding: 0 1px; 
 .g3-result-row p { font-size: 12px; overflow-wrap: anywhere; }
 .outcome-icon { font-size: 24px; flex: 0 0 24px; text-align: center; }
 
-/* Homepage: responsive type and spacing, scoped to the home screen. */
-.study-desk { position: relative; height: 295px; display: grid; place-items: center; isolation: isolate; }
-.desk-orbit { position: absolute; width: 270px; height: 270px; background: #eceee4; border-radius: 50%; z-index: -2; }
-.desk-card { position: absolute; width: 195px; height: 235px; border-radius: 9px; }
-.desk-card-back { background: #e7c584; border: 1px solid #d7b675; transform: rotate(-12deg) translate(-9px, 3px); }
-.desk-card-front { display: flex; flex-direction: column; align-items: center; background: #fffefa; border: 1px solid #dad9cc; transform: rotate(7deg); box-shadow: 4px 12px 22px #3035220d; padding: 23px 18px; }
-.desk-card-label { font-size: 8px; letter-spacing: .08em; color: #777366; }
-.desk-reading { font-size: 11px; letter-spacing: .3em; margin-top: 26px; color: #6d7368; }
-.desk-word { font-family: var(--font-japanese), sans-serif; color: #22395f; font-size: 49px; font-weight: 700; line-height: 1.5; }
-.desk-card-line { width: 100%; height: 1px; background: #e5e3d9; margin: 12px 0; }
-.desk-note { color: #777366; font-size: 10px; }
-.desk-bubble { position: absolute; display: flex; align-items: center; gap: 14px; font-family: var(--font-japanese), sans-serif; font-weight: 700; font-size: 16px; border-radius: 17px 17px 4px 17px; padding: 13px 19px; box-shadow: 0 0 0 5px #fbf9f5; }
-.desk-bubble > span { font-size: 22px; }
-.desk-sensei { top: 12px; left: 7px; background: #22395f; color: #fffefa; transform: rotate(-8deg); }
-.desk-seito { bottom: 7px; right: 5px; background: #f0d8c4; color: #873f21; transform: rotate(6deg); }
-.desk-spark { position: absolute; top: 15px; right: 20px; color: #a84e24; font-size: 38px; }
-.home {
-  --home-title: 1.75rem;
-  --home-section: 1.25rem;
-  --home-body: .875rem;
-  --home-small: .8125rem;
-  max-width: 70rem; min-height: 100svh; margin: auto;
-  padding: 0 clamp(1rem, 4vw, 2.5rem) max(1.75rem, env(safe-area-inset-bottom));
-  line-height: 1.75;
-}
-.home *, .home *::before, .home *::after { min-width: 0; }
-.home-nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1rem; border-bottom: 1px solid #deddd4; }
-.home-wordmark { display: flex; flex-shrink: 0; align-items: center; gap: .6rem; font-size: 1.5rem; line-height: 1; letter-spacing: -.06em; font-weight: 800; color: #22395f; }
-.brand-dots { display: flex; align-items: center; }
-.brand-dots i { width: .8rem; height: 1.25rem; border-radius: .6rem; background: #22395f; transform: rotate(-18deg); }
-.brand-dots i + i { margin-left: .2rem; background: #bd633b; transform: rotate(18deg); }
-.home a { color: #22395f; text-underline-offset: 5px; }
-.home a:focus-visible { outline: 3px solid #22395f; outline-offset: 5px; border-radius: 4px; }
-.home-nav a { display: flex; align-items: center; justify-content: flex-end; gap: .5rem; flex-shrink: 0; max-width: 100%; min-height: 2.75rem; font-size: .75rem; line-height: 1.6; text-decoration: none; }
-.home-nav a:hover { text-decoration: underline; }
-.home-heading { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: 1.5rem; padding-block: 1.75rem; }
-.home-intro { max-width: 42rem; }
-.home-eyebrow { color: #6a675d; font-size: .75rem; letter-spacing: .06em; line-height: 1.7; }
-.home-heading h1 { margin-top: .75rem; font-family: var(--font-japanese), sans-serif; font-size: var(--home-title); font-weight: 900; line-height: 1.5; letter-spacing: -.04em; color: #22395f; overflow-wrap: anywhere; }
-.home-heading h1 > span { display: block; }
-.home-tagline { margin-top: .875rem; color: #5c5b53; font-size: var(--home-small); line-height: 1.9; }
-.home-tagline > span { display: inline-block; max-width: 100%; }
-.home-greeting { display: flex; align-items: flex-start; gap: .625rem; margin-top: 1rem; font-size: var(--home-small); line-height: 1.8; }
-.home-greeting > span:first-child { flex-shrink: 0; color: #a84e24; font-size: 1.25rem; line-height: 1.2; }
-.study-desk { display: none; }
-.home-start { padding: 1.25rem .875rem .875rem; border-radius: 1.375rem; border: 1px solid #deddd4; background: #f1f0e9; }
-.home-section-heading { display: flex; flex-direction: column; align-items: flex-start; gap: .5rem; margin-bottom: 1.125rem; }
-.home h2 { font-size: var(--home-section); line-height: 1.5; color: #22395f; }
-.home-start h2 { margin-top: .25rem; }
-.home-section-hint { max-width: 34ch; color: #6a675d; font-size: var(--home-small); line-height: 1.8; text-wrap: pretty; }
-.roles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: .875rem; }
-.role-card { display: grid; grid-template-rows: auto 1fr auto; grid-template-columns: 2.75rem minmax(0, 1fr); column-gap: .75rem; text-align: left; cursor: pointer; color: #24221f; padding: 1rem; border: 1px solid #e4e2d8; border-radius: 1rem; background: #fffefa; transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
-.role-avatar { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: .875rem; font-size: .8125rem; grid-row: span 2; }
-.sensei-card .role-avatar { background: #e8edf3; color: #22395f; }
-.seito-card .role-avatar { background: #f5e5d7; color: #91431f; }
-.role-name { font-size: 1.125rem; line-height: 1.5; align-self: end; }
-.role-description { margin-top: .25rem; color: #6a675d; font-size: var(--home-body); font-weight: 500; line-height: 1.8; text-wrap: pretty; }
-.role-action { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: .75rem; min-height: 3.25rem; margin-top: 1rem; border-radius: .6875rem; padding: .75rem 1rem; color: white; font-size: var(--home-body); line-height: 1.6; }
-.role-action > span { flex-shrink: 0; font-size: 1.25rem; font-weight: 500; }
-.sensei-card .role-action { background: #22395f; }
-.seito-card .role-action { background: #a84e24; }
-@media (hover: hover) { .role-card:not(:disabled):hover { transform: translateY(-3px); border-color: #aaa99a; box-shadow: 0 7px 20px #24221f09; } }
-.role-card:disabled .role-action { background: #d7d2c8; color: #5c564c; }
-.games { margin-top: 2rem; }
-.games ol { display: grid; grid-template-columns: minmax(0, 1fr); list-style: none; padding: 0; margin: 0; border: 1px solid #deddd4; border-radius: 1.125rem; overflow: hidden; }
-.games li { padding: 1.25rem; }
-.games li + li { border-top: 1px solid #deddd4; }
-.game-card-heading { display: flex; align-items: center; justify-content: space-between; gap: .625rem; margin-bottom: .75rem; }
-.home .game-badge { display: inline-grid; place-items: center; width: 2.1875rem; height: 2.1875rem; border-radius: .625rem; font-weight: 700; font-size: .75rem; }
+.game-badge { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 13px; font-weight: 700; font-size: 14px; flex-shrink: 0; }
 .game-1 { background: #f6d98f; }
 .game-2 { background: #bfd9c6; }
 .game-3 { background: #f1c2b5; }
-.skill-tag { color: #6a675d; font-size: .75rem; line-height: 1.6; }
-.games h3 { font-size: 1rem; line-height: 1.7; text-wrap: pretty; }
-.games li p { color: #6a675d; font-size: var(--home-body); line-height: 1.85; margin-top: .5rem; text-wrap: pretty; }
-.home-footer { display: flex; flex-direction: column; align-items: flex-start; gap: .625rem; margin-top: 1.5rem; padding-top: 1rem; }
-.home-footer p { color: #6a675d; font-size: var(--home-small); }
-.home-footer a { display: flex; flex-wrap: wrap; align-items: center; column-gap: .75rem; row-gap: .125rem; min-height: 2.75rem; font-size: var(--home-small); line-height: 1.8; text-decoration: none; }
-.home-footer a > span:first-child { color: #6a675d; font-size: .75rem; }
-@media (min-width: 24rem) {
-  .home { --home-title: 2rem; }
-  .home-nav a { font-size: .8125rem; }
-  .home-start { padding: 1.5rem 1rem 1rem; }
-}
-@media (min-width: 40rem) {
-  .home { --home-title: 2.25rem; --home-section: 1.375rem; --home-small: .875rem; }
-  .home-heading { padding-block: 2.25rem; }
-  .home-nav { padding-block: 1.25rem; }
-  .home-wordmark { font-size: 1.75rem; }
-  .home-start { padding: 1.75rem; }
-  .role-card { padding: 1.25rem; }
-  .home-footer { flex-direction: row; align-items: center; justify-content: space-between; }
-}
-@media (min-width: 48rem) {
-  .games ol { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .games li + li { border-top: 0; border-left: 1px solid #deddd4; }
-}
-@media (min-width: 60rem) {
-  .home { --home-title: 2.75rem; --home-section: 1.5rem; }
-  .home-heading { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 2rem; padding-block: 2.5rem; }
-  .study-desk { display: grid; }
-  .home-section-heading { flex-direction: row; align-items: flex-end; justify-content: space-between; gap: 1.5rem; margin-bottom: 1.5rem; }
-  .home-section-hint { max-width: 24rem; }
-  .roles { gap: 1.125rem; }
-  .role-card { padding: 1.5rem; }
-  .role-name { font-size: 1.25rem; }
-  .games { margin-top: 2.75rem; }
-  .games li { padding: 1.5rem; }
-}
-@media (prefers-reduced-motion: reduce) { .role-card { transition: none; } }
-.game-picker .game-badge { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 13px; font-weight: 700; font-size: 14px; flex-shrink: 0; }
 
-.role-description > span { display: inline-block; max-width: 100%; }
+.room-teacher-name { padding: 12px 20px; background: var(--role-tint); color: var(--role); font-family: var(--font-japanese), sans-serif; font-weight: 700; font-size: 17px; overflow-wrap: anywhere; }
+.teacher-name-form { display: flex; flex-direction: column; gap: 16px; }
+.teacher-name-form h1 { margin-bottom: 8px; }
+.teacher-name-form label { font-size: 14px; font-weight: 700; }
+.teacher-name-form input { width: 100%; min-height: 56px; padding: 12px 16px; border: 1px solid #bfcde5; border-radius: 14px; background: white; color: #24221f; font: inherit; font-size: 18px; }
+.teacher-name-form input:focus-visible { outline: 3px solid #22395f; outline-offset: 3px; }
+.teacher-name-form > p { font-size: 14px; color: #575146; }
+.teacher-name-form button { width: 100%; padding: 12px 16px; }
