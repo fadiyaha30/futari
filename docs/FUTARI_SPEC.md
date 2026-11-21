@@ -200,6 +200,8 @@ Game 2 has no Seito action. Sensei's own taps change HostState directly.
 
 ### 5.3 Presence
 
+Room membership and peer presence refresh on the learner’s validated `hello` handshake, successful subscription, foreground return and browser `online` event, as well as Presence sync. Refreshes still require the matching room-member identity in Presence; a handshake alone never marks a peer connected. Outdated asynchronous reads cannot overwrite newer refreshes or roll back committed game state.
+
 Each phone tracks `{ role }`. Sensei treats Seito as connected while a presence entry with `role: "seito"` exists. A phone that loses the other's presence shows a status line (section 6.6).
 
 ---

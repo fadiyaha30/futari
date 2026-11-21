@@ -70,6 +70,33 @@ export function useRoom(roomId: string, role: Role) {
       return z.number().int().nonnegative().parse(data);
     };
 
+    // Presence events are not the only opportunity to repair membership: the
+    // learner handshake and a foreground/online return also refresh the room.
+    async function refreshRoom() {
+      if (disposed || !channel) return;
+      const version = ++syncVersion;
+      try {
+        const latest = await readRoom(roomId);
+        if (disposed || version !== syncVersion || !channel) return;
+        // A slow metadata read must not roll back a newer local game commit.
+        currentRoom = currentRoom.view_seq > latest.view_seq
+          ? { ...latest, view_seq: currentRoom.view_seq, guest_view: currentRoom.guest_view, status: currentRoom.status }
+          : latest;
+        update({ room: currentRoom, peer: hasPeer(channel.presenceState(), currentRoom, role) });
+        if (role === "seito") receive({ seq: latest.view_seq, view: latest.guest_view }, true);
+      } catch {
+        if (!disposed && version === syncVersion) update({ error: "connection" });
+      }
+    }
+    const recover = () => {
+      if (disposed || !channel || document.visibilityState !== "visible") return;
+      void refreshRoom();
+      // Let a teacher whose earlier presence refresh failed repair its side too.
+      if (role === "seito") void commands.current?.send({ type: "hello" }).catch(() => update({ error: "connection" }));
+    };
+    document.addEventListener("visibilitychange", recover);
+    window.addEventListener("online", recover);
+
     async function start() {
       update(empty);
       dispatchHost(null);
@@ -115,21 +142,14 @@ export function useRoom(roomId: string, role: Role) {
       channel = client.channel(CHANNEL(roomId), { config: {
         private: true, broadcast: { ack: true }, presence: { key: `${identity.user.id}:${crypto.randomUUID()}` },
       } });
-      channel.on("presence", { event: "sync" }, async () => {
-        const version = ++syncVersion;
-        try {
-          const latest = await readRoom(roomId);
-          if (disposed || version !== syncVersion || !channel) return;
-          currentRoom = latest;
-          update({ room: latest, peer: hasPeer(channel.presenceState(), latest, role) });
-          if (role === "seito") receive({ seq: latest.view_seq, view: latest.guest_view }, true);
-        } catch { update({ error: "connection" }); }
-      });
+      channel.on("presence", { event: "sync" }, () => { void refreshRoom(); });
       if (role === "sensei") {
         channel.on("broadcast", { event: EVENT.action }, ({ payload }) => {
           const action = GuestAction.safeParse(payload);
           if (disposed || !action.success || !controller) return;
-          const operation = action.data.type === "hello" ? controller.hello() : controller.enqueue({ type: "guest", action: action.data });
+          const operation = action.data.type === "hello"
+            ? Promise.all([refreshRoom(), controller.hello()])
+            : controller.enqueue({ type: "guest", action: action.data });
           void operation.catch(() => update({ error: "connection" }));
         });
       } else channel.on("broadcast", { event: EVENT.view }, ({ payload }) => receive(payload));
@@ -171,14 +191,10 @@ export function useRoom(roomId: string, role: Role) {
         try {
           if (await channel.track({ role, user_id: identity.user.id }) !== "ok") throw new Error("Presence unavailable");
           if (disposed) return;
+          await refreshRoom();
+          if (disposed) return;
           if (controller) await controller.hello();
-          else {
-            const latest = await readRoom(roomId);
-            if (disposed) return;
-            update({ room: latest });
-            receive({ seq: latest.view_seq, view: latest.guest_view }, true);
-            await commands.current?.send({ type: "hello" });
-          }
+          else await commands.current?.send({ type: "hello" });
           update({ ready: true, error: null });
         } catch { update({ error: "connection" }); }
       });
@@ -186,6 +202,8 @@ export function useRoom(roomId: string, role: Role) {
     void start().catch(() => update({ error: "connection" }));
     return () => {
       disposed = true;
+      document.removeEventListener("visibilitychange", recover);
+      window.removeEventListener("online", recover);
       commands.current = null;
       if (channel) void client.removeChannel(channel);
     };
