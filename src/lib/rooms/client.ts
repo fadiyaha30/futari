@@ -3,6 +3,7 @@
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/browser";
 import { ensureAnonymousSession } from "@/lib/supabase/session";
+import { TeacherName } from "./teacher-name";
 import { Pin, RoomId, Room, ROOM_COLUMNS } from "./model";
 
 export async function createRoom(): Promise<string> {
@@ -26,4 +27,10 @@ export async function readRoom(id: string): Promise<Room> {
   const { data, error } = await createClient().from("rooms").select(ROOM_COLUMNS).eq("id", id).single();
   if (error) throw error;
   return Room.parse(data);
+}
+
+export async function saveTeacherName(roomId: string, name: string): Promise<string> {
+  const { data, error } = await createClient().rpc("set_room_teacher_name", { p_room_id: RoomId.parse(roomId), p_name: TeacherName.parse(name) });
+  if (error) throw error;
+  return TeacherName.parse(data);
 }

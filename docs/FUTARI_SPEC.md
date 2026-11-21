@@ -4,6 +4,15 @@ Version 0.3 · 13 November 2026 · Owner: Faya
 
 A two-person JLPT N3 study web app. Two people sit at the same table, each with their own phone. **Sensei** (a native speaker) reads prompts aloud and runs the session; **Seito** (the learner) listens, answers and speaks. The app guides turns and controls what each person can see.
 
+
+### Owner update · 21 November 2026: homepage B and teacher names
+
+The homepage follows the supplied `futari-home-B` split-screen/notebook design, with responsive type, existing room actions, guide links and shared create-button locking.
+
+After room creation, Sensei enters a display name before the PIN-sharing panel. Preserve the teacher's spelling (including Roman letters); never infer a kanji spelling. Trim outer whitespace and remove an already-entered trailing `先生` so the UI adds that honorific once. Names must contain 1–32 characters with no control characters. The learner sees the saved name after joining; it remains visible through gameplay and reloads.
+
+Migration `0004_teacher_name.sql` adds nullable `rooms.teacher_name` for backward compatibility. Existing room-member SELECT restrictions cover this field. `set_room_teacher_name(uuid,text)` validates input and permits only the host of an unexpired, non-closed room to update it; it does not alter game state, view sequence, or answer visibility. Apply the additive migration before deploying code that selects the field.
+
 ---
 
 ## 0. How to use this document

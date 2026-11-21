@@ -1,0 +1,162 @@
+.home { background: #fbf9f5; color: #24221f; font-family: var(--font-inter), "Hiragino Kaku Gothic ProN", "Yu Gothic", var(--font-japanese), sans-serif; overflow-wrap: anywhere; }
+.home h1, .home h2, .verticalRole, .together { font-family: var(--font-japanese), sans-serif; font-weight: 900; }
+.home a:focus-visible, .home button:focus-visible { outline: 3px solid #f5d27a; outline-offset: 5px; }
+.home button { cursor: pointer; }
+.home button:disabled { cursor: wait; opacity: .65; }
+.paper { background-color: #fbf9f5; background-image: linear-gradient(#ece6da 1px, transparent 1px), linear-gradient(90deg, #ece6da 1px, transparent 1px); background-size: 22px 22px; }
+.header { min-height: 80px; padding-block: 16px; }
+.logo { display: flex; align-items: center; gap: 9px; font-size: 24px; font-weight: 800; letter-spacing: -.04em; color: #22395f; white-space: nowrap; }
+.blobs { display: flex; gap: 3px; }
+.blobs i { display: block; width: 13px; height: 18px; border-radius: 50% 50% 46% 54%; background: #22395f; transform: rotate(-8deg); }
+.blobs i + i { background: #a84e24; transform: rotate(8deg); }
+.guidePill { display: inline-flex; justify-content: center; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 999px; background: #24221f; color: #fbf9f5; font-size: 13px; text-decoration: none; flex-shrink: 0; }
+.hero { position: relative; padding-top: 74px; padding-bottom: 58px; border-bottom: 1px solid #e2dbce; }
+.hero h1 { font-size: clamp(42px, 12.3vw, 56px); line-height: 1.15; letter-spacing: .01em; color: #22395f; }
+.hero h1 > span, .headlineRest { display: block; }
+.hero h1 em { color: #a84e24; font-style: normal; }
+.heroAside { margin-top: 22px; }
+.tagline { font-size: 14px; line-height: 1.9; color: #575146; }
+.tagline > span { display: inline-block; max-width: 100%; }
+.heroNote { display: none !important; }
+.stamp { position: absolute; top: 10px; right: 20px; display: grid; place-items: center; width: 76px; height: 76px; border: 2px solid #a84e24; border-radius: 50%; color: #a84e24; transform: rotate(-10deg); }
+.stamp > div { width: 64px; height: 64px; display: flex; flex-direction: column; justify-content: center; align-items: center; border: 1px solid #a84e24; border-radius: 50%; }
+.stamp span { font-size: 9px; line-height: 1.5; font-weight: 700; }
+.stamp span:nth-child(2) { font-size: 20px; line-height: 1.2; font-weight: 800; }
+.split { display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: 1fr; position: relative; }
+.teacher, .student { color: #fffefa; padding: 36px 20px 40px; }
+.teacher { background: #22395f; }
+.student { background: #a84e24; }
+.roleInner { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: stretch; gap: 16px; min-height: 174px; max-width: 600px; margin: auto; }
+.student .roleInner { grid-template-columns: auto minmax(0, 1fr); }
+.roleContent { display: flex; flex-direction: column; justify-content: space-between; gap: 24px; min-width: 0; }
+.roleLabel { font-size: 11px; font-weight: 700; line-height: 1.7; letter-spacing: .15em; color: #c9d3e6; }
+.student .roleLabel { color: #fbe3d4; }
+.roleTask { display: none; }
+.roleDescription { margin-top: 12px; font-size: clamp(16px, 4.5vw, 19px); line-height: 1.75; font-weight: 500; }
+.roleDescription > span { display: block; }
+.verticalRole { writing-mode: vertical-rl; font-size: clamp(68px, 22vw, 88px); line-height: 1; letter-spacing: .04em; margin: 0; }
+.roleActions { display: flex; flex-direction: column; gap: 12px; }
+.roleButton { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 56px; border-radius: 16px; padding: 12px 18px; background: #fffefa; color: #22395f; font-size: 16px; line-height: 1.6; }
+.roleButton > span:last-child { font-size: 24px; flex-shrink: 0; }
+.student .roleButton { background: #24221f; color: #fffefa; }
+.roleNote { display: none; color: #c9d3e6; font-size: 13px; line-height: 1.8; }
+.together { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 64px; height: 64px; display: grid; place-items: center; background: #f5d27a; color: #24221f; border: 5px solid #fbf9f5; border-radius: 50%; font-size: 28px; pointer-events: none; }
+.error { margin-top: 8px; padding: 12px; border-radius: 10px; background: #fff4ee; color: #8a2c1e; font-size: 14px; line-height: 1.7; }
+.modes { padding-block: 64px 70px; }
+.sectionHeading { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; margin-bottom: 40px; }
+.home h2 { font-size: 32px; line-height: 1.4; color: #22395f; }
+.sectionHeading > p { font-size: 15px; line-height: 1.8; color: #575146; }
+.cards { display: grid; grid-template-columns: minmax(0, 1fr); list-style: none; margin: 0; padding: 0; gap: 32px; }
+.indexCard { --card-accent: #22395f; position: relative; display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 18px; padding: 30px 20px 26px; background: #fffefa; border-radius: 6px; box-shadow: 0 1px 0 #e2dbce, 0 12px 28px #24221f14; transform: rotate(-1.2deg); }
+.indexCard:nth-child(2) { --card-accent: #17513f; transform: rotate(.8deg); }
+.indexCard:nth-child(3) { --card-accent: #a84e24; transform: rotate(-.6deg); }
+.tape { position: absolute; top: -10px; left: 50%; width: 84px; height: 24px; background: #f5d27ad9; transform: translateX(-50%) rotate(-3deg); }
+.indexCard:nth-child(2) .tape { background: #4e9a818c; transform: translateX(-50%) rotate(2deg); }
+.indexCard:nth-child(3) .tape { background: #dfa093b3; transform: translateX(-50%) rotate(-2deg); }
+.cardIcon { width: 64px; height: 64px; display: grid; place-items: center; border: 2px solid var(--card-accent); color: var(--card-accent); border-radius: 3px; font-family: var(--font-japanese), sans-serif; font-size: 42px; font-weight: 900; }
+.cardNumber { display: none; }
+.category { color: var(--card-accent); font-size: 12px; font-weight: 700; line-height: 1.7; margin-bottom: 6px; }
+.indexCard h3 { font-family: inherit; font-size: 17px; font-weight: 700; line-height: 1.6; margin-bottom: 8px; text-wrap: pretty; }
+.cardDescription { font-size: 14px; line-height: 1.8; color: #575146; text-wrap: pretty; }
+.how { padding-top: 64px; padding-bottom: 20px; }
+.steps { list-style: none; margin: 30px 0 0; padding: 0; display: grid; gap: 26px; position: relative; }
+.steps::before { content: ""; position: absolute; left: 22px; top: 18px; bottom: 28px; border-left: 2px dashed #d9d0c0; }
+.steps li { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: start; gap: 16px; position: relative; }
+.stepNumber { display: grid; place-items: center; width: 44px; height: 44px; background: #22395f; border-radius: 50%; color: #fffefa; font-size: 18px; font-weight: 700; }
+.steps li:nth-child(2) .stepNumber { background: #f5d27a; color: #24221f; }
+.steps li:nth-child(3) .stepNumber { background: #a84e24; }
+.steps h3 { font-family: inherit; font-size: 17px; line-height: 1.7; font-weight: 700; }
+.steps p { font-size: 14px; line-height: 1.8; color: #575146; margin-top: 4px; }
+.closing { padding-top: 70px; padding-bottom: 48px; text-align: center; }
+.greeting { position: relative; display: inline-block; margin-bottom: 28px; padding: 12px 16px; background: #fffefa; border: 1px solid #e2dbce; border-radius: 18px; font-size: 14px; line-height: 1.8; }
+.greeting::after { content: ""; position: absolute; left: 50%; bottom: -8px; width: 14px; height: 14px; background: #fffefa; border-right: 1px solid #e2dbce; border-bottom: 1px solid #e2dbce; transform: translateX(-50%) rotate(45deg); }
+.closing h2 { font-size: clamp(27px, 7.5vw, 36px); line-height: 1.5; }
+.closing h2 > span { display: block; }
+.closingActions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 24px auto 0; max-width: 560px; }
+.closingActions button { min-height: 56px; border-radius: 16px; font-size: 14px; line-height: 1.6; padding: 12px 8px; color: #fffefa; }
+.createButton { background: #22395f; }
+.joinButton { background: #a84e24; }
+.guideHint { margin-top: 22px; font-size: 13px; line-height: 1.8; color: #575146; }
+.guideHint a { color: #22395f; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+.footer { border-top: 1px solid #e2dbce; padding-block: 24px 32px; font-size: 12px; line-height: 1.8; color: #575146; }
+.footer a { color: #575146; text-underline-offset: 4px; min-height: 44px; display: inline-flex; align-items: center; }
+@media (min-width: 40rem) {
+  .paper { background-size: 28px 28px; }
+  .header { padding-block: 24px; }
+  .blobs i { width: 16px; height: 22px; }
+  .guidePill { font-size: 14px; padding-inline: 18px; }
+  .hero { padding-top: 40px; padding-bottom: 64px; }
+  .hero h1 { font-size: clamp(56px, 8vw, 112px); line-height: 1.08; }
+  .headlineRest { display: inline; }
+  .heroAside { display: flex; align-items: flex-end; gap: 28px; margin-top: 30px; }
+  .tagline { font-size: 15px; max-width: 310px; }
+  .tagline > span { display: block; }
+  .heroNote { display: block !important; }
+  .stamp { position: static; width: 108px; height: 108px; flex-shrink: 0; }
+  .stamp > div { width: 92px; height: 92px; gap: 2px; }
+  .stamp span { font-size: 10px; }
+  .stamp span:nth-child(2) { font-size: 22px; }
+  .teacher, .student { padding: 48px 32px; }
+  .roleInner { min-height: 230px; gap: 32px; }
+  .verticalRole { font-size: 116px; }
+  .roleDescription { font-size: 22px; }
+  .roleTask { display: inline; }
+  .roleNote { display: block; }
+  .roleButton { font-size: 18px; min-height: 64px; padding-inline: 26px; }
+  .together { width: 80px; height: 80px; font-size: 32px; }
+  .modes { padding-block: 80px; }
+  .sectionHeading { flex-direction: row; align-items: baseline; gap: 20px; }
+  .home h2 { font-size: 40px; }
+  .cards { gap: 32px; }
+  .indexCard { grid-template-columns: 84px minmax(0, 1fr); padding: 36px 28px; gap: 24px; }
+  .cardIcon { width: 84px; height: 84px; font-size: 52px; }
+  .indexCard h3 { font-size: 21px; }
+  .cardDescription { font-size: 15px; }
+  .how { padding-top: 80px; padding-bottom: 40px; }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; margin-top: 48px; }
+  .steps::before { left: 24px; right: 0; top: 26px; bottom: auto; border-left: 0; border-top: 2px dashed #d9d0c0; }
+  .steps li { display: block; }
+  .stepNumber { width: 52px; height: 52px; outline: 6px solid #fbf9f5; margin-bottom: 20px; }
+  .steps h3 { font-size: 18px; }
+  .steps p { font-size: 15px; }
+  .closing { padding-top: 80px; padding-bottom: 56px; }
+  .greeting { font-size: 16px; padding: 14px 22px; }
+  .closing h2 { font-size: clamp(36px, 5vw, 64px); line-height: 1.25; }
+  .closing h2 > span { display: inline; }
+  .closingActions { display: flex; justify-content: center; gap: 12px; margin-top: 36px; }
+  .closingActions button { min-height: 60px; padding-inline: 30px; font-size: 17px; }
+  .guideHint { font-size: 14px; }
+  .footer { font-size: 13px; }
+}
+@media (min-width: 70rem) {
+  .split { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: auto; }
+  .teacher, .student { padding: 72px 40px; }
+  .teacher { padding-right: 64px; }
+  .student { padding-left: 64px; }
+  .roleInner { min-height: 416px; max-width: 536px; gap: 32px; margin: 0 0 0 auto; }
+  .student .roleInner { margin: 0 auto 0 0; }
+  .roleContent { max-width: 380px; }
+  .verticalRole { font-size: clamp(116px, 9.2vw, 132px); }
+  .together { width: 96px; height: 96px; border-width: 6px; font-size: 34px; }
+  .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .indexCard { display: block; padding: 44px 32px 32px; }
+  .indexCard:nth-child(2) { margin-top: 24px; }
+  .cardIcon { margin-bottom: 28px; }
+  .cardNumber { display: block; position: absolute; top: 52px; right: 32px; font-size: 40px; font-weight: 700; color: #e2dbce; }
+  .mobileNumber { display: none; }
+  .tape { width: 110px; height: 26px; top: -12px; }
+  .modes { padding-block: 96px 104px; }
+  .sectionHeading { margin-bottom: 56px; }
+  .home h2 { font-size: 44px; }
+}
+@media (max-width: 359px) {
+  .hero h1 { font-size: 40px; }
+  .tagline { font-size: 13px; }
+  .roleInner { gap: 12px; }
+  .verticalRole { font-size: 64px; }
+  .roleDescription { font-size: 15px; }
+  .roleButton { padding-inline: 12px; font-size: 14px; }
+  .indexCard { grid-template-columns: 52px minmax(0, 1fr); gap: 14px; padding-inline: 16px; }
+  .cardIcon { width: 52px; height: 52px; font-size: 34px; }
+  .indexCard h3 { font-size: 16px; }
+}

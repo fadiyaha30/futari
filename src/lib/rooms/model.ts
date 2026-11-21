@@ -10,13 +10,14 @@ export const Room = z.object({
   pin: Pin,
   host_id: z.uuid(),
   guest_id: z.uuid().nullable(),
+  teacher_name: z.string().min(1).max(32).nullable().default(null),
   status: z.enum(["open", "active", "closed"]),
   guest_view: GuestView,
   view_seq: z.number().int().nonnegative(),
   expires_at: z.iso.datetime({ offset: true }),
 });
 export type Room = z.infer<typeof Room>;
-export const ROOM_COLUMNS = "id,pin,host_id,guest_id,status,guest_view,view_seq,expires_at";
+export const ROOM_COLUMNS = "id,pin,host_id,guest_id,status,guest_view,view_seq,expires_at,teacher_name";
 
 // Phase 2 restores lobby/closed snapshots only. Unsupported future stages fail
 // validation rather than silently replacing an existing session with a lobby.
