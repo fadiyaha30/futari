@@ -3,14 +3,20 @@ import { initialLobby, type Room } from "../rooms/model";
 
 const harness = vi.hoisted(() => ({
   effects: [] as Array<() => void | (() => void)>,
-  updates: [] as unknown[],
+  updates: [] as unknown[], screen: null as Record<string, unknown> | null,
   readRoom: vi.fn(), client: vi.fn(), identity: vi.fn(),
 }));
 vi.mock("react", () => ({
   useEffect: (effect: () => void | (() => void)) => { harness.effects.push(effect); },
-  useState: (initial: unknown) => [initial, (value: unknown) => {
-    if (typeof value === "function") harness.updates.push(value({}));
-  }],
+  useState: (initial: unknown) => {
+    if (typeof initial === "object" && initial !== null && "viewSeq" in initial) {
+      harness.screen ??= initial as Record<string, unknown>;
+      return [harness.screen, (value: (previous: Record<string, unknown>) => Record<string, unknown>) => {
+        harness.screen = value(harness.screen!); harness.updates.push(harness.screen);
+      }];
+    }
+    return [initial, vi.fn()];
+  },
   useReducer: () => [null, vi.fn()], useRef: (current: unknown) => ({ current }),
 }));
 vi.mock("@/lib/supabase/browser", () => ({ createClient: harness.client }));
@@ -36,7 +42,7 @@ let cleanup: (() => void) | void;
 let channel: { on: ReturnType<typeof vi.fn>; subscribe: ReturnType<typeof vi.fn>; track: ReturnType<typeof vi.fn>; send: ReturnType<typeof vi.fn>; presenceState: () => typeof presence };
 
 beforeEach(() => {
-  vi.clearAllMocks(); harness.effects.length = 0; harness.updates.length = 0;
+  vi.clearAllMocks(); harness.effects.length = 0; harness.updates.length = 0; harness.screen = null;
   handlers = {}; presence = {};
   doc = Object.assign(new EventTarget(), { visibilityState: "visible" }); win = new EventTarget();
   vi.stubGlobal("document", doc); vi.stubGlobal("window", win);
@@ -108,4 +114,23 @@ describe("room membership recovery", () => {
     doc.dispatchEvent(new Event("visibilitychange")); win.dispatchEvent(new Event("online"));
     expect(harness.readRoom).toHaveBeenCalledTimes(count);
   });
+  it("clears the visible connection warning after a failed room read recovers", async () => {
+    await connect();
+    harness.readRoom.mockRejectedValueOnce(new Error("Temporary metadata read failure"));
+    await handlers["presence:sync"]({});
+    await vi.waitFor(() => expect(mountRoom(room.id, "sensei").error).toBe("connection"));
+    learnerJoins();
+    await handlers["broadcast:action"]({ payload: { type: "hello" } });
+    await vi.waitFor(() => expect(latest().peer).toBe(true));
+    expect(mountRoom(room.id, "sensei").error).toBeNull();
+  });
+  it("does not clear a channel failure merely because a metadata read succeeds", async () => {
+    await connect();
+    await subscribed("CHANNEL_ERROR");
+    learnerJoins();
+    doc.dispatchEvent(new Event("visibilitychange"));
+    await vi.waitFor(() => expect(latest().peer).toBe(true));
+    expect(mountRoom(room.id, "sensei").error).toBe("connection");
+  });
+
 });

@@ -13,8 +13,8 @@ import { readRoom, saveTeacherName } from "@/lib/rooms/client";
 import { nextApprovedRound } from "@/lib/rooms/rounds";
 import { hasPeer, initialLobby, isMember, type Role, type Room } from "@/lib/rooms/model";
 
-type Screen = { room: Room | null; view: GuestView | null; viewSeq: number; peer: boolean; ready: boolean; error: "unavailable" | "connection" | null; noMore: boolean };
-const empty: Screen = { room: null, view: null, viewSeq: -1, peer: false, ready: false, error: null, noMore: false };
+type Screen = { room: Room | null; view: GuestView | null; viewSeq: number; peer: boolean; ready: boolean; error: "unavailable" | "connection" | null; noMore: boolean; refreshError: boolean };
+const empty: Screen = { room: null, view: null, viewSeq: -1, peer: false, ready: false, error: null, noMore: false, refreshError: false };
 const SavedSession = z.object({ host_state: HostSnapshot.nullable(), seq: z.number().int().nonnegative(), guest_view: GuestView, status: z.enum(["open", "active", "closed"]) });
 type HostRequest = HostCommand | { type: "next"; game?: GameNo };
 
@@ -82,10 +82,10 @@ export function useRoom(roomId: string, role: Role) {
         currentRoom = currentRoom.view_seq > latest.view_seq
           ? { ...latest, view_seq: currentRoom.view_seq, guest_view: currentRoom.guest_view, status: currentRoom.status }
           : latest;
-        update({ room: currentRoom, peer: hasPeer(channel.presenceState(), currentRoom, role) });
+        update({ room: currentRoom, peer: hasPeer(channel.presenceState(), currentRoom, role), refreshError: false });
         if (role === "seito") receive({ seq: latest.view_seq, view: latest.guest_view }, true);
       } catch {
-        if (!disposed && version === syncVersion) update({ error: "connection" });
+        if (!disposed && version === syncVersion) update({ refreshError: true });
       }
     }
     const recover = () => {
@@ -239,7 +239,7 @@ export function useRoom(roomId: string, role: Role) {
       if (!commands.current || role !== "sensei") throw new Error("Room is not ready");
       await commands.current.name(name);
     },
-    ...screen, canSubmit: screen.ready && screen.peer, hostState, working, workingAction, pending, submit,
+    ...screen, error: screen.error ?? (screen.refreshError ? "connection" : null), canSubmit: screen.ready && screen.peer, hostState, working, workingAction, pending, submit,
     next: () => host({ type: "next" }), start: (game: GameNo) => host({ type: "next", game }),
     pickGrammar: (id: string) => host({ type: "g2.grammar", id }),
     pickVocab: (id: string) => host({ type: "g2.vocab", id }),
