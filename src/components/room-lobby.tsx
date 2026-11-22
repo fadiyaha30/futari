@@ -19,6 +19,8 @@ export function RoomLobby({ roomId, role }: { roomId: string; role: Role }) {
   const ended = session.room?.status === "closed" || session.view?.kind === "ended";
   const view = session.view;
   const teacher = session.hostState;
+  const loading = !session.room || (role === "sensei" && !teacher && !ended);
+  const enteringName = role === "sensei" && !session.room?.teacher_name && !ended && (!teacher || teacher.stage === "lobby");
   const teacherName = session.room?.teacher_name ? ja.room.teacherDisplayName(session.room.teacher_name) : null;
   const round = view && "round" in view ? view.round : undefined;
   const gameNumber = round ? view?.kind.startsWith("g1.") ? 1 : view?.kind.startsWith("g2.") ? 2 : 3 : undefined;
@@ -34,7 +36,7 @@ export function RoomLobby({ roomId, role }: { roomId: string; role: Role }) {
     else if (view?.kind === "g3.choose" || view?.kind === "g3.result") game = <GameThreeLearner key={`${view.kind}:${view.round}`} view={view} ready={session.canSubmit} pending={session.pending} submit={session.submit} />;
   }
 
-  return <RoomShell role={role} teacherName={session.room?.teacher_name} pin={role === "sensei" && !session.room?.teacher_name && teacher?.stage === "lobby" ? undefined : session.room?.pin} round={round} game={gameNumber} attempt={attempt} onMenu={session.room && !ended ? () => menu.current?.showModal() : undefined}>
+  return <RoomShell role={role} teacherName={session.room?.teacher_name} pin={enteringName ? undefined : session.room?.pin} round={round} game={gameNumber} attempt={attempt} onMenu={session.room && !ended ? () => menu.current?.showModal() : undefined}>
     <div className="room-content">
       {session.error && <div className="room-error" role="alert">
         <p>{session.error === "unavailable" ? ja.room.unavailable : ja.connection.failed}</p>
@@ -42,11 +44,11 @@ export function RoomLobby({ roomId, role }: { roomId: string; role: Role }) {
         {session.error === "unavailable" && <Link className="text-link" href="/join">{ja.home.joinRoom}</Link>}
       </div>}
       {game && session.room && !ended && !session.peer && <p className="connection-status" role="status">{role === "sensei" ? ja.session.seitoDisconnected : ja.session.senseiDisconnected}</p>}
-      {!session.room && !session.error && <p className="room-loading" role="status">{ja.room.loading}</p>}
+      {loading && !session.error && <p className="room-loading" role="status">{ja.room.loading}</p>}
       {ended ? <>
         <section className="waiting-panel"><h1>{ja.ended.title}</h1><p>{teacherName ? ja.room.namedClosed(teacherName) : ja.ended.closedBySensei}</p></section>
         <footer className="room-footer"><Link className="button-link secondary" href="/">{ja.ended.backToHome}</Link></footer>
-      </> : role === "sensei" && session.room && !session.room.teacher_name && teacher?.stage === "lobby" ? <TeacherNameForm save={session.setTeacherName} ready={session.ready} close={session.close} /> : session.noMore && role === "sensei" ? <>
+      </> : loading ? null : enteringName ? <TeacherNameForm save={session.setTeacherName} ready={session.ready} close={session.close} /> : session.noMore && role === "sensei" ? <>
         <section className="waiting-panel"><h1>{ja.session.noMoreRounds}</h1></section>
         <footer className="room-footer stacked-actions"><button className="primary" disabled={session.working} onClick={session.lobby}>{ja.session.changeGame}</button><button className="secondary" disabled={session.working} onClick={session.close}>{ja.session.endSession}</button></footer>
       </> : game ?? (session.room && <>
