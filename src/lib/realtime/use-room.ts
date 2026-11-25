@@ -159,6 +159,8 @@ export function useRoom(roomId: string, role: Role) {
           if (role !== "sensei" || disposed) throw new Error("Not the room host");
           const saved = await saveTeacherName(roomId, name);
           if (disposed) return;
+          // Reads started before this save may still contain the previous name.
+          ++syncVersion;
           currentRoom = { ...currentRoom, teacher_name: saved };
           update({ room: currentRoom });
         },

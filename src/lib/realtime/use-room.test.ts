@@ -4,7 +4,7 @@ import { initialLobby, type Room } from "../rooms/model";
 const harness = vi.hoisted(() => ({
   effects: [] as Array<() => void | (() => void)>,
   updates: [] as unknown[], screen: null as Record<string, unknown> | null,
-  readRoom: vi.fn(), client: vi.fn(), identity: vi.fn(),
+  readRoom: vi.fn(), saveTeacherName: vi.fn(), client: vi.fn(), identity: vi.fn(),
 }));
 vi.mock("react", () => ({
   useEffect: (effect: () => void | (() => void)) => { harness.effects.push(effect); },
@@ -21,7 +21,7 @@ vi.mock("react", () => ({
 }));
 vi.mock("@/lib/supabase/browser", () => ({ createClient: harness.client }));
 vi.mock("@/lib/supabase/session", () => ({ ensureAnonymousSession: harness.identity }));
-vi.mock("@/lib/rooms/client", () => ({ readRoom: harness.readRoom, saveTeacherName: vi.fn() }));
+vi.mock("@/lib/rooms/client", () => ({ readRoom: harness.readRoom, saveTeacherName: harness.saveTeacherName }));
 vi.mock("@/lib/rooms/rounds", () => ({ nextApprovedRound: vi.fn() }));
 // Run the hook effect with controlled React setters and channel events.
 import { useRoom as mountRoom } from "./use-room";
@@ -131,6 +131,28 @@ describe("room membership recovery", () => {
     doc.dispatchEvent(new Event("visibilitychange"));
     await vi.waitFor(() => expect(latest().peer).toBe(true));
     expect(mountRoom(room.id, "sensei").error).toBe("connection");
+  });
+  it("does not restore an empty teacher name from a read started before the name save", async () => {
+    const unnamed = { ...room, teacher_name: null };
+    harness.readRoom.mockResolvedValue(unnamed);
+    harness.saveTeacherName.mockResolvedValue("Yuki");
+    const session = mountRoom(room.id, "sensei");
+    cleanup = harness.effects[0]();
+    await vi.waitFor(() => expect(channel.subscribe).toHaveBeenCalled());
+    await subscribed("SUBSCRIBED");
+    let finish!: (value: Room) => void;
+    harness.readRoom.mockImplementationOnce(() => new Promise<Room>(resolve => { finish = resolve; }));
+    doc.dispatchEvent(new Event("visibilitychange"));
+    await session.setTeacherName("Yuki");
+    expect(latest().room?.teacher_name).toBe("Yuki");
+    finish(unnamed);
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(latest().room?.teacher_name).toBe("Yuki");
+    harness.readRoom.mockResolvedValue({ ...room, guest_id: guestId });
+    presence = { learner: [{ role: "seito", user_id: guestId }] };
+    win.dispatchEvent(new Event("online"));
+    await vi.waitFor(() => expect(latest().peer).toBe(true));
   });
 
 });
