@@ -193,3 +193,61 @@ mark { color: inherit; background: #f4dda6; border-radius: 3px; padding: 0 1px; 
 .teacher-name-form input:focus-visible { outline: 3px solid #22395f; outline-offset: 3px; }
 .teacher-name-form > p { font-size: 14px; color: #575146; }
 .teacher-name-form button { width: 100%; padding: 12px 16px; }
+
+/* Room screens grow with tablets; the phone layout above stays unchanged. */
+@media (min-width: 640px) {
+  .room-screen { width: calc(100% - 48px); max-width: 960px; border-inline: 1px solid #e2dbce; }
+  .session-error { width: calc(100% - 48px); max-width: 960px; }
+  .room-header { padding: 28px 32px; }
+  .room-header > div { font-size: 18px; }
+  .room-header > div span { font-size: 15px; }
+  .room-header .role-chip { font-size: 17px; }
+  .room-header .header-game-badge { min-width: 30px; height: 28px; font-size: 14px; }
+  .room-teacher-name { padding-inline: 32px; font-size: 19px; }
+  .room-content { min-width: 0; padding: 36px clamp(24px, 4vw, 48px) max(36px, env(safe-area-inset-bottom)); }
+  .room-content h1 { font-size: 24px; }
+  .room-content button { font-size: 18px; }
+  .game-instruction { font-size: 20px; }
+  .read-aloud-card { padding: 28px; }
+  .read-aloud-card > p:last-child { font-size: clamp(28px, 3.2vw, 34px); }
+  .answer-option, .option-sentence { font-size: 21px; }
+  .answer-option { padding: 24px; }
+  .connection-status, .answer-status { font-size: 17px; }
+  .room-footer { width: 100%; max-width: 560px; align-self: center; padding-top: 36px; }
+  .footer-hint, .locked-answer, .speaking-hint { font-size: 16px; }
+  .pin-entry, .pin-keypad { width: 100%; max-width: 420px; align-self: center; }
+  .pin-keypad button { min-height: 68px; font-size: 28px; }
+  .host-pin { max-width: 420px; margin-inline: auto; }
+  .teacher-name-form { width: 100%; max-width: 560px; align-self: center; }
+  .teacher-name-form label, .teacher-name-form > p { font-size: 16px; }
+  .teacher-name-form input { font-size: 20px; }
+  .game-card strong { font-size: 18px; }
+  .game-card > span > span { font-size: 15px; }
+  .candidate-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start; }
+  .candidate-group { min-width: 0; }
+  .candidate-group h2, .section-label { font-size: 17px; }
+  .candidate-card { width: 100%; min-width: 0; min-height: 76px; }
+  .room-content .candidate-card { font-size: 22px; }
+  .candidate-card > span:not(.choice-dot) { min-width: 0; overflow-wrap: anywhere; }
+  .pair-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+  .prompt-card, .compact .prompt-card { min-width: 0; padding: 28px 24px; }
+  .prompt-card .prompt-text, .compact .prompt-text { font-size: clamp(28px, 3.4vw, 36px); }
+  .teacher-example { padding: 28px; }
+  .teacher-example > p { font-size: 21px; }
+  .answer-key > div { gap: 14px; }
+  .answer-key > div > p { padding: 18px 10px; font-size: 27px; }
+  .choice-grid { gap: 18px; }
+  .choice-tile { min-height: 180px; padding: 28px 14px; }
+  .choice-tile > span { font-size: clamp(32px, 4.5vw, 52px); }
+  .repeat-hint, .revealed-question > p[lang="en"] { font-size: 17px; }
+  .revealed-question > p { font-size: 24px; }
+  .g3-result-row { padding: 22px 18px; }
+  .g3-result-row p { font-size: 15px; }
+  .session-menu { width: min(calc(100% - 48px), 640px); padding: 32px 28px max(32px, env(safe-area-inset-bottom)); }
+}
+@media (min-width: 960px) {
+  .game-picker [role="radiogroup"] { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; }
+  .game-card { flex-wrap: wrap; }
+  .game-card > span:last-child { flex-basis: 100%; }
+  .result-options, .g3-result-list { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+}

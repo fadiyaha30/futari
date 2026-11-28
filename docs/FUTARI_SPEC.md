@@ -214,7 +214,7 @@ The mockups in Appendix B show each moment with Sensei's phone on the left and S
 
 ### 6.1 Global layout
 
-- Mobile-first, single column, full viewport height, max content width 430 px centred on larger screens.
+- Mobile-first, single column and full viewport height, with content capped at 430 px below 640 px viewport width. From 640 px, room/game screens expand with the viewport up to 960 px and use larger, readable type and spacing. Game 2 grammar/vocabulary candidate groups and sent-pair cards use two columns on tablets; phone candidate groups stay stacked. From 960 px, the game picker and result lists can use multiple columns. PIN/name forms and primary actions keep comfortable bounded widths. The session menu adapts to the wider screen. Both tablet orientations remain scrollable, with no fixed-height content or clipped long study text.
 - **Header** (during a session): Sensei shows a session-menu button (44×44, icon-only, `aria-label="Session menu"`) then the role chip; Seito shows only the role chip. Right side: game name (bold) over "Round N", or "Room setup" / "Room XXXX" outside a game.
 - **Body**: instruction text first, then content.
 - **Footer**: primary action pinned to the bottom, full width, with an optional one-line hint under it.
