@@ -135,15 +135,14 @@ mark { color: inherit; background: #f4dda6; border-radius: 3px; padding: 0 1px; 
 .candidate-card { display: flex; align-items: center; gap: 12px; padding: 16px; min-height: 62px; background: white; color: #24221f; border: 2px solid transparent; border-radius: 20px; text-align: left; font-size: 19px; box-shadow: 0 3px 12px #24221f09; }
 .candidate-card.selected { border-color: #22395f; background: #f1f4fa; }
 .choice-dot { color: #22395f; font-size: 25px; line-height: 1; flex: 0 0 24px; }
-.candidate-reading { margin-left: auto; color: #575146; font-size: 13px; font-weight: 500; }
+.g2-vocabulary { ruby-position: over; ruby-align: center; }
+.g2-vocabulary rt { color: #575146; font-size: max(12px, .5em); font-weight: 500; line-height: 1.5; }
 .pair-cards { display: grid; gap: 16px; margin: 10px 0 24px; }
 .pair-cards.compact { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .prompt-card { background: #e2eee5; padding: 24px 18px; border-radius: 22px; }
 .prompt-card .prompt-text { font-size: 31px; line-height: 1.6; font-weight: 700; margin-top: 16px; overflow-wrap: anywhere; }
-.prompt-reading { color: #575146; font-size: 16px; margin-top: 8px; }
 .compact .prompt-card { padding: 18px 14px; }
 .compact .prompt-text { font-size: 21px; }
-.compact .prompt-reading { font-size: 13px; }
 .section-label { margin-top: 24px; }
 .teacher-example { border: 1px dashed #8da7d1; border-radius: 20px; padding: 20px 18px; background: white; }
 .teacher-example h2 { color: #22395f; margin-bottom: 12px; }
