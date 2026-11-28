@@ -6,10 +6,14 @@ import type { GuestView } from "@/lib/game/protocol";
 
 type Teacher = Extract<HostState, { stage: "g2.choosing" | "g2.speak" }>;
 
+function Vocabulary({ text, reading }: { text: string; reading: string }) {
+  return <ruby className="g2-vocabulary">{text}<rp>（</rp><rt>{reading}</rt><rp>）</rp></ruby>;
+}
+
 function Pair({ grammar, word, compact = false }: { grammar: string; word: { text: string; reading: string }; compact?: boolean }) {
   return <div className={`pair-cards ${compact ? "compact" : ""}`}>
     <section className="prompt-card"><h2 className="eyebrow">{ja.g2.grammar}</h2><p className="prompt-text">{grammar}</p></section>
-    <section className="prompt-card"><h2 className="eyebrow">{ja.g2.word}</h2><p className="prompt-text">{word.text}</p><p className="prompt-reading">{word.reading}</p></section>
+    <section className="prompt-card"><h2 className="eyebrow">{ja.g2.word}</h2><p className="prompt-text"><Vocabulary text={word.text} reading={word.reading} /></p></section>
   </div>;
 }
 
@@ -21,12 +25,14 @@ export function GameTwoTeacher({ state, busy, ready, pickGrammar, pickVocab, sen
     const hint = complete ? ja.g2.bothSelected : state.grammarId ? ja.g2.pickWordToContinue : state.vocabId ? ja.g2.pickGrammarToContinue : ja.g2.pickOne;
     return <>
       <p className="game-instruction">{ja.g2.senseiInstruction}</p>
+      <div className="candidate-columns">
       <section className="candidate-group" aria-labelledby="grammar-heading"><h2 id="grammar-heading">{ja.g2.grammar}</h2>
         {state.data.grammar.map((grammar) => <button type="button" key={grammar.id} aria-pressed={state.grammarId === grammar.id} disabled={busy || !ready} className={`candidate-card ${state.grammarId === grammar.id ? "selected" : ""}`} onClick={() => pickGrammar(grammar.id)}><span className="choice-dot" aria-hidden="true">{state.grammarId === grammar.id ? "●" : "○"}</span><span>{grammar.pattern}</span></button>)}
       </section>
       <section className="candidate-group" aria-labelledby="vocab-heading"><h2 id="vocab-heading">{ja.g2.vocabulary}</h2>
-        {state.data.vocab.map((word) => <button type="button" key={word.id} aria-pressed={state.vocabId === word.id} disabled={busy || !ready} className={`candidate-card ${state.vocabId === word.id ? "selected" : ""}`} onClick={() => pickVocab(word.id)}><span className="choice-dot" aria-hidden="true">{state.vocabId === word.id ? "●" : "○"}</span><span>{word.word}</span><span className="candidate-reading">{word.reading}</span></button>)}
+        {state.data.vocab.map((word) => <button type="button" key={word.id} aria-pressed={state.vocabId === word.id} disabled={busy || !ready} className={`candidate-card ${state.vocabId === word.id ? "selected" : ""}`} onClick={() => pickVocab(word.id)}><span className="choice-dot" aria-hidden="true">{state.vocabId === word.id ? "●" : "○"}</span><span><Vocabulary text={word.word} reading={word.reading} /></span></button>)}
       </section>
+      </div>
       <footer className="room-footer"><button className="primary" disabled={!complete || busy || !ready} onClick={send}>{ja.g2.sendToSeito}</button><p className="footer-hint" role="status">{hint}</p></footer>
     </>;
   }
